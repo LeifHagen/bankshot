@@ -213,7 +213,7 @@ export function createNetwork(
     }
     roomStatus(
       !connection.role
-        ? 'Run lan/Start Wi-Fi.command on Mac or node lan/host.cjs. If the lobby doesn’t open, paste the private host link here. P2 opens the guest link in a browser.'
+        ? 'Extract Bankshot-WiFi.zip and run node lan/host.cjs from the extracted folder. Paste the private host link here if needed. Share only the guest link with P2.'
         : connection.paired
           ? isGuest()
             ? 'Connected. Waiting for the host to start.'

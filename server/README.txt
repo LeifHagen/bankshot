@@ -1,15 +1,40 @@
-BANKSHOT | Two computers on the same trusted Wi-Fi
+Bankshot | Two-player co-op
 
-HOST (blue)
-Unzip the entire folder. Keep lan next to Bankshot-Campaign.html. The host needs Node.js 22+; dependencies are already included. On macOS open lan/Start Wi-Fi.command, or from a terminal in the unzipped folder run:
+Play online at https://bankshot-n1kd.onrender.com/ from two computers.
+Choose 2P · Co-op, then Host Game. Share the link with your partner.
+They select Join as P2. You choose the level and select Start together.
+Neither player needs Node.js or a download.
 
-  node lan/host.cjs
+Local play without internet
 
-Keep the terminal open. If the game doesn't open at the Wi-Fi lobby, paste the private file:/// host URL from the terminal into Chrome's address bar. Allow local network access if prompted. Do not share the host URL. Select the starting level and click Start together once P2 joins.
+Use Bankshot-WiFi.zip on a trusted private network. Only the host needs
+Node.js (use Node 22.14 or later in the 22.x series). The guest needs
+just a browser. For solo or Play with CPU, open Bankshot-Campaign.html
+without starting the helper.
 
-GUEST (white)
-Open the http:// guest link shown by the host and click Join as P2. No installation or download is needed. If multiple links are listed, use the one for the host's Wi-Fi adapter. Guest Wi-Fi isolation, VPNs and firewalls can block connections. Use a trusted network only: the LAN connection is not encrypted. Do not forward ports.
+Host (blue)
+1. Extract the entire Wi-Fi ZIP. Keep lan/ next to Bankshot-Campaign.html.
+2. From the extracted folder, run:
 
-Both: WASD to drive, mouse to aim, hold left click to fire, Space to mine, Esc to pause. The host resumes, retries (R) and advances the campaign. If P2 disconnects, reopen the same guest link and rejoin, then have the host resume. The surviving player keeps their own tank. The host's file and browser determine campaign progress and difficulty. To keep an existing save, put the lan folder beside the updated HTML at its usual path before launching. Guest storage is specific to the temporary address.
+   node lan/host.cjs
 
-Press Ctrl+C in the host terminal when finished. Every launch creates a new invite. For solo or CPU co-op just open Bankshot-Campaign.html; no helper needed.
+   On macOS you can open lan/Start Wi-Fi.command instead. If you have the
+   source checkout rather than the ZIP, run npm ci --ignore-scripts and
+   npm run build from the repository root, then node dist/server/host.cjs.
+3. Keep the terminal open. If the lobby doesn't open automatically, open
+   the private file:/// link from the terminal on the host computer only.
+   Allow local network access if prompted.
+4. Share only the http:// guest link for your Wi-Fi adapter. Once P2
+   connects, choose a level and select Start together.
+
+Guest (white)
+Open the guest link and select Join as P2. If disconnected, reopen that
+link and rejoin. The host can then resume the game.
+
+The host controls difficulty, retries and level progression. Local file
+saves are separate from online saves. Keep the same browser and file path
+when updating the game. Browser support for local file storage varies.
+
+Press Ctrl+C in the host terminal to stop the helper. Each launch creates
+new links. The local connection is unencrypted. Don't forward ports.
+Guest network isolation, VPNs and firewalls can block local connections.

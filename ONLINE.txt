@@ -1,7 +1,41 @@
-Bankshot online — one-time service setup
+Bankshot | Hosting the online game
 
-Deploy this folder as a single Docker web service with HTTPS and WebSocket upgrades. Preserve the original Host and Origin headers. Use the platform's PORT or 8787, health check /health and a WebSocket timeout above 60 seconds. Do not scale to multiple replicas: rooms live in one process and end on restart, when the host leaves, or after six hours. No database or API keys are needed.
+To play without running a server, open https://bankshot-n1kd.onrender.com/.
+Select 2P · Co-op, then Host Game. Send your partner the link or the
+six-character code. They can open the link or enter the code under Join Game,
+then select Join as P2. The host chooses the level and selects Start together.
 
-For a local check without Docker, use Node 22.14+ and run npm ci --ignore-scripts then npm run dev. Open http://127.0.0.1:8787/ in two browsers. Only the deployed HTTPS address works across networks.
+Only invite people you trust. Anyone with the code can take the empty seat.
+Direct WebRTC connections can reveal your network address to your partner.
+If a direct connection fails, the server relays gameplay over WebSockets.
+Press P during play to see the connection type. Saves are local to the browser
+and site. They don't sync with other devices or the offline HTML file.
 
-Players: open the site, select 2P Co-op, then Host Game or Join Game. Send your friend the six-character code or the link. Anyone who knows the code can take the empty seat. Use trusted partners only. WebRTC can reveal your network address to the other player. When direct connections fail, the service relays gameplay over WebSockets. Monitor bandwidth and configure spending limits before sharing publicly. Progress is saved per browser and site, separate from local HTML saves.
+Run locally
+
+From the repository root or the extracted Bankshot-Online-Service.zip,
+use Node.js 22.14 or later in the 22.x series:
+
+  npm ci --ignore-scripts
+  npm run dev
+
+Open http://127.0.0.1:8787/ in two tabs to try a room. The server listens
+on loopback by default. Restart npm run dev after edits. The service ZIP
+contains build inputs, not the full test suite or release tools.
+
+Deploy your own service
+
+Build the Dockerfile from the repository root or extracted service folder.
+Run one instance. Docker sets HOST=0.0.0.0 and defaults PORT to 8787.
+Use the platform's PORT and route HTTPS and WebSocket traffic to that port.
+Preserve Host and Origin headers. Check that GET /health returns 200 OK
+and that two browsers can join a room through /rooms/v1.
+
+Rooms live in memory. A server restart, host departure or six-hour room
+limit ends the session. Deploy when no one is playing. No database or API
+keys are required. Monitor relay bandwidth and hosting costs.
+
+For Render auto-deploys, connect the repository through the GitHub App,
+not just a public Git URL. Select main and After CI Checks Pass. Keep the
+push workflow on main. Check the live commit in Render's Deploys tab after
+CI passes. A successful GitHub check alone doesn't confirm deployment.
