@@ -1,0 +1,5 @@
+export const ink = '#25304a'
+export const white = '#fff9df'
+export const gold = '#ffda62'
+export const partnerWhite = '#fafff7'
+export const friendlyShell = '#7efaff'

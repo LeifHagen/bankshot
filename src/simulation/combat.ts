@@ -1,147 +1,168 @@
-import type { Arena, Tank, Shell, Emit } from "./model.js";
-import { types } from "./units.js";
-import { reloadTime } from "./arena.js";
-import { touches, distance } from "./geometry.js";
-export function shoot(g: Arena, t: Tank, emit: Emit) {
-  const [, , , speed, delay, banks] = types[t.id];
+import { Unit } from '../campaign/unit-id.ts'
+import { reloadTime } from './arena.ts'
+import { distance, touches } from './geometry.ts'
+import type { Arena, Emit, Shell, Tank } from './model.ts'
+import { units } from './units.ts'
+export function shoot(world: Arena, tank: Tank, emit: Emit) {
+  const { shellSpeed: speed, delay, bounces: banks } = units[tank.id]
   if (
-    t.cool > 0 ||
-    !t.ammo ||
-    (t.id &&
-      g.shots.filter((s) => s.owner === t).length >= (t.id === 11 ? 7 : 3))
+    tank.cool > 0 ||
+    !tank.ammo ||
+    (tank.id &&
+      world.shots.filter((shell) => shell.owner === tank).length >=
+        (tank.id === Unit.Tempest ? 7 : 3))
   )
-    return;
+    return
   const a =
-    t.aim +
-    (t.id === 4
-      ? (t.burst - 1) * 0.19
-      : t.id === 11
-        ? (t.burst - 3) * 0.145
-        : 0);
-  launchShell(g, t, a, speed, banks, emit);
-  if (!t.id) {
-    t.ammo--;
-    t.reload = reloadTime;
+    tank.aim +
+    (tank.id === Unit.Hornet
+      ? (tank.burst - 1) * 0.19
+      : tank.id === Unit.Tempest
+        ? (tank.burst - 3) * 0.145
+        : 0)
+  launchShell(world, tank, a, speed, banks, emit)
+  if (!tank.id) {
+    tank.ammo--
+    tank.reload = reloadTime
   }
-  if (t.id === 4) t.burst = (t.burst + 1) % 3;
-  if (t.id === 11) t.burst = (t.burst + 1) % 7;
-  t.cool = t.burst ? (t.id === 11 ? 0.105 : 0.16) : delay;
-  t.locked = !!t.burst;
+  if (tank.id === Unit.Hornet) tank.burst = (tank.burst + 1) % 3
+  if (tank.id === Unit.Tempest) tank.burst = (tank.burst + 1) % 7
+  tank.cool = tank.burst ? (tank.id === Unit.Tempest ? 0.105 : 0.16) : delay
+  tank.locked = !!tank.burst
 }
 export function launchShell(
-  g: Arena,
-  t: Tank,
+  world: Arena,
+  tank: Tank,
   a: number,
   speed: number,
   banks: number,
   emit: Emit,
 ) {
-  if (t.id) speed *= g.enemySpeed;
-  g.shots.push({
-    serial: ++g.shotSerial,
-    x: t.x,
-    y: t.y,
+  if (tank.id) speed *= world.enemySpeed
+  world.shots.push({
+    serial: ++world.shotSerial,
+    x: tank.x,
+    y: tank.y,
     dx: speed * Math.cos(a),
     dy: speed * Math.sin(a),
-    owner: t,
+    owner: tank,
     banks,
     armed: false,
     travel: 0,
     nextEmber: 40,
-  });
-  t.recoil = 1;
-  emit("fire", t.x + 30 * Math.cos(a), t.y + 30 * Math.sin(a), types[t.id][1]);
+  })
+  tank.recoil = 1
+  emit(
+    'fire',
+    tank.x + 30 * Math.cos(a),
+    tank.y + 30 * Math.sin(a),
+    units[tank.id].color,
+  )
 }
-export function mine(g: Arena, t: Tank) {
-  if (g.mines.filter((m) => m.owner === t).length < 2)
-    g.mines.push({ x: t.x, y: t.y, owner: t, life: 7, arm: 0.45 });
+export function mine(world: Arena, tank: Tank) {
+  if (world.mines.filter((m) => m.owner === tank).length < 2)
+    world.mines.push({ x: tank.x, y: tank.y, owner: tank, life: 7, arm: 0.45 })
 }
-export function damage(t: Tank, amount: number, emit: Emit) {
-  t.hp = Math.max(0, t.hp - amount);
-  t.alive = t.hp > 0;
-  t.flash = 0.15;
-  emit(t.alive ? "hit" : "boom", t.x, t.y, types[t.id][1]);
+export function damage(tank: Tank, amount: number, emit: Emit) {
+  tank.hp = Math.max(0, tank.hp - amount)
+  tank.alive = tank.hp > 0
+  tank.flash = 0.15
+  emit(tank.alive ? 'hit' : 'boom', tank.x, tank.y, units[tank.id].color)
 }
-export function advance(g: Arena, s: Shell, dt: number, emit: Emit) {
-  let hit = false;
-  s.travel += Math.hypot(s.dx, s.dy) * dt;
-  for (const axis of ["x", "y"] as const) {
-    const key = axis === "x" ? "dx" : "dy";
-    const old = s[axis];
-    s[axis] += s[key] * dt;
+export function advance(world: Arena, shell: Shell, dt: number, emit: Emit) {
+  let hit = false
+  shell.travel += Math.hypot(shell.dx, shell.dy) * dt
+  for (const axis of ['x', 'y'] as const) {
+    const key = axis === 'x' ? 'dx' : 'dy'
+    const old = shell[axis]
+    shell[axis] += shell[key] * dt
     if (
-      s[axis] < 5 ||
-      s[axis] > (axis === "x" ? g.width - 5 : g.height - 5) ||
-      g.walls.some((w) => touches(s.x, s.y, 5, w))
+      shell[axis] < 5 ||
+      shell[axis] > (axis === 'x' ? world.width - 5 : world.height - 5) ||
+      world.walls.some((w) => touches(shell.x, shell.y, 5, w))
     ) {
-      s[axis] = old;
-      s[key] *= -1;
-      hit = true;
+      shell[axis] = old
+      shell[key] *= -1
+      hit = true
     }
   }
   if (hit) {
-    emit("ping", s.x, s.y, "#ffdb83");
-    if (s.banks-- <= 0) {
-      s.dead = true;
-      return;
+    emit('ping', shell.x, shell.y, '#ffdb83')
+    if (shell.banks-- <= 0) {
+      shell.dead = true
+      return
     }
-    if (s.owner.id === 15 && !s.armed) {
-      s.dx *= 2.45;
-      s.dy *= 2.45;
+    if (shell.owner.id === Unit.Jack && !shell.armed) {
+      shell.dx *= 2.45
+      shell.dy *= 2.45
     }
-    s.armed = true;
+    shell.armed = true
   }
-  if ((s.owner.id === 18 || s.owner.id === 21) && s.travel >= s.nextEmber) {
-    s.nextEmber += 15;
-    if (!g.pits.some((w) => touches(s.x, s.y, 1, w)))
-      g.zones.push({
-        x: s.x,
-        y: s.y,
-        kind: "ember",
+  if (
+    (shell.owner.id === Unit.Cinder || shell.owner.id === Unit.Crucible) &&
+    shell.travel >= shell.nextEmber
+  ) {
+    shell.nextEmber += 15
+    if (!world.pits.some((w) => touches(shell.x, shell.y, 1, w)))
+      world.zones.push({
+        x: shell.x,
+        y: shell.y,
+        kind: 'ember',
         radius: 11,
         delay: 0.12,
         life: 1.45,
-      });
+      })
   }
-  for (const o of g.shots)
+  for (const o of world.shots)
     if (
-      s !== o &&
+      shell !== o &&
       !o.dead &&
-      !(s.owner === o.owner && (s.owner.id === 16 || s.owner.id === 21)) &&
-      distance(s, o) < 11
+      !(
+        shell.owner === o.owner &&
+        (shell.owner.id === Unit.Sprinkler || shell.owner.id === Unit.Crucible)
+      ) &&
+      distance(shell, o) < 11
     ) {
-      o.dead = s.dead = true;
-      emit("ping", s.x, s.y, "white");
-      return;
+      o.dead = shell.dead = true
+      emit('ping', shell.x, shell.y, 'white')
+      return
     }
-  for (const m of g.mines)
+  for (const m of world.mines)
     if (
       !(m.flight !== undefined && m.flight > 0) &&
-      distance(s, m) < 16 &&
-      (m.owner !== s.owner || s.armed || s.travel > 24)
+      distance(shell, m) < 16 &&
+      (m.owner !== shell.owner || shell.armed || shell.travel > 24)
     ) {
-      m.life = 0;
-      s.dead = true;
-      return;
+      m.life = 0
+      shell.dead = true
+      return
     }
-  for (const t of g.tanks)
+  for (const tank of world.tanks)
     if (
-      t.alive &&
-      (t.id || s.owner.id || t === s.owner) &&
-      (t !== s.owner ||
-        (s.armed && t.id !== 3 && t.id !== 15 && t !== g.boss)) &&
-      distance(t, s) < t.radius + 3
+      tank.alive &&
+      (tank.id || shell.owner.id || tank === shell.owner) &&
+      (tank !== shell.owner ||
+        (shell.armed &&
+          tank.id !== Unit.Prism &&
+          tank.id !== Unit.Jack &&
+          tank !== world.boss)) &&
+      distance(tank, shell) < tank.radius + 3
     ) {
       if (
-        (t.id === 7 || (t.id === 9 && !t.locked) || t.shield || t.charging) &&
-        (s.x - t.x) * Math.cos(t.aim) + (s.y - t.y) * Math.sin(t.aim) > 6
+        (tank.id === Unit.Hound ||
+          (tank.id === Unit.Bastion && !tank.locked) ||
+          tank.shield ||
+          tank.charging) &&
+        (shell.x - tank.x) * Math.cos(tank.aim) +
+          (shell.y - tank.y) * Math.sin(tank.aim) >
+          6
       ) {
-        s.dead = true;
-        emit("ping", s.x, s.y, types[t.id][1]);
-        return;
+        shell.dead = true
+        emit('ping', shell.x, shell.y, units[tank.id].color)
+        return
       }
-      damage(t, 1, emit);
-      s.dead = true;
-      return;
+      damage(tank, 1, emit)
+      shell.dead = true
+      return
     }
 }

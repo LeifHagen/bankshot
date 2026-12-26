@@ -1,7 +1,7 @@
-import { ruins, rift } from "./duo.js";
+import { rift, ruins } from './duo.ts'
 ruins(
-  "Trail Partners",
-  "Watch the tracks at your partner’s back.",
+  'Trail Partners',
+  'Watch the tracks at your partner’s back.',
   [
     [2, 3],
     [2, 11],
@@ -20,10 +20,10 @@ ruins(
     [7, 2, 19, 1],
   ],
   [[4, 23, 7]],
-);
+)
 ruins(
-  "Canopy Crossing",
-  "Cover your partner across two fast bridges.",
+  'Canopy Crossing',
+  'Cover your partner across two fast bridges.',
   [
     [2, 2],
     [25, 12],
@@ -45,10 +45,10 @@ ruins(
     [3, 5, 9, 1, 18],
     [2, 2, 21, 5, 6],
   ],
-);
+)
 ruins(
-  "Twin Temples",
-  "Break the inner seals to join the lanes.",
+  'Twin Temples',
+  'Break the inner seals to join the lanes.',
   [
     [2, 4],
     [2, 10],
@@ -73,10 +73,10 @@ ruins(
     [4, 3, 24, 4],
     [1, 6, 9, 1],
   ],
-);
+)
 ruins(
-  "Raking Fire",
-  "Attack the sweepers from opposite angles.",
+  'Raking Fire',
+  'Attack the sweepers from opposite angles.',
   [
     [2, 7],
     [25, 7],
@@ -94,10 +94,10 @@ ruins(
     [10, 10, 22, 1, 5],
     [4, 2, 8, 2, 19],
   ],
-);
+)
 ruins(
-  "Temple Run",
-  "Boost out of the narrow channels before the sweep.",
+  'Temple Run',
+  'Boost out of the narrow channels before the sweep.',
   [
     [1, 2],
     [1, 12],
@@ -124,10 +124,10 @@ ruins(
     [11, 11, 17, 3],
     [6, 5, 26, 5],
   ],
-);
+)
 ruins(
-  "Smoke Signals",
-  "Call out each new blink marker.",
+  'Smoke Signals',
+  'Call out each new blink marker.',
   [
     [2, 2],
     [25, 12],
@@ -152,10 +152,10 @@ ruins(
     [11, 3, 17, 5, 10],
     [4, 2, 25, 5, 2],
   ],
-);
+)
 ruins(
-  "Mirror Pools",
-  "Pick a bank and cover the opposite shoreline.",
+  'Mirror Pools',
+  'Pick a bank and cover the opposite shoreline.',
   [
     [2, 5],
     [3, 9],
@@ -184,10 +184,10 @@ ruins(
     [2, 7, 12, 5],
   ],
   [[5, 26, 7]],
-);
+)
 ruins(
-  "River Teeth",
-  "Blast the center wall to open a direct flank.",
+  'River Teeth',
+  'Blast the center wall to open a direct flank.',
   [
     [2, 1],
     [25, 13],
@@ -214,10 +214,10 @@ ruins(
     [4, 3, 22, 5, 5],
   ],
   [[11, 11, 7]],
-);
+)
 ruins(
-  "Skyway",
-  "Stay apart to split the mine targets.",
+  'Skyway',
+  'Stay apart to split the mine targets.',
   [
     [1, 4],
     [1, 10],
@@ -245,10 +245,10 @@ ruins(
     [4, 3, 22, 3],
     [2, 2, 26, 1],
   ],
-);
+)
 ruins(
-  "Stone Circle",
-  "Rotate around the pool to line up the cloaked tanks.",
+  'Stone Circle',
+  'Rotate around the pool to line up the cloaked tanks.',
   [
     [2, 7],
     [25, 7],
@@ -271,10 +271,10 @@ ruins(
     [7, 7, 3, 1, 24],
     [6, 3, 18, 5, 9],
   ],
-);
+)
 ruins(
-  "Sun Dial",
-  "Switch sides when the barrage turns toward you.",
+  'Sun Dial',
+  'Switch sides when the barrage turns toward you.',
   [
     [2, 2],
     [25, 12],
@@ -301,10 +301,10 @@ ruins(
     [4, 4, 11, 6, 16],
     [5, 6, 7, 1, 20],
   ],
-);
+)
 ruins(
-  "Amber Rapids",
-  "Use the boost strips to change firing lanes.",
+  'Amber Rapids',
+  'Use the boost strips to change firing lanes.',
   [
     [2, 4],
     [2, 10],
@@ -335,10 +335,10 @@ ruins(
     [4, 6, 18, 6],
   ],
   [[5, 15, 7]],
-);
+)
 ruins(
-  "Jade Divide",
-  "Clear the two courts before the center collapses.",
+  'Jade Divide',
+  'Clear the two courts before the center collapses.',
   [
     [2, 3],
     [25, 11],
@@ -368,10 +368,10 @@ ruins(
     [5, 7, 11, 6, 16],
   ],
   [[4, 16, 7]],
-);
+)
 ruins(
-  "Temple Siege",
-  "Cover the two exits. Don’t chase the first decoy.",
+  'Temple Siege',
+  'Cover the two exits. Don’t chase the first decoy.',
   [
     [2, 3],
     [2, 11],
@@ -410,10 +410,10 @@ ruins(
     [11, 16, 7],
     [1, 26, 7],
   ],
-);
+)
 ruins(
-  "Eclipse",
-  "Keep both sightlines open when the Sun disappears.",
+  'Eclipse',
+  'Keep both sightlines open when the Sun disappears.',
   [
     [2, 3],
     [25, 11],
@@ -434,11 +434,11 @@ ruins(
   ],
   [],
   [[14, 14, 7]],
-);
+)
 
 rift(
-  "Burn Line",
-  "Mind the trails between your two crossing routes.",
+  'Burn Line',
+  'Mind the trails between your two crossing routes.',
   [
     [2, 4],
     [2, 12],
@@ -463,10 +463,10 @@ rift(
     [1, 6, 15, 2],
     [7, 3, 11, 6],
   ],
-);
+)
 rift(
-  "Basalt Twins",
-  "Cross behind cooling fire to open the second front.",
+  'Basalt Twins',
+  'Cross behind cooling fire to open the second front.',
   [
     [2, 2],
     [29, 14],
@@ -492,10 +492,10 @@ rift(
     [7, 7, 10, 1, 21],
     [5, 2, 24, 6, 7],
   ],
-);
+)
 rift(
-  "Two Hammers",
-  "Focus both barrels on one armored tank at a time.",
+  'Two Hammers',
+  'Focus both barrels on one armored tank at a time.',
   [
     [1, 7],
     [1, 9],
@@ -522,10 +522,10 @@ rift(
     [7, 3, 11, 3],
   ],
   [[1, 28, 8]],
-);
+)
 rift(
-  "Smelter",
-  "Clear the vent exits for the partner crossing behind you.",
+  'Smelter',
+  'Clear the vent exits for the partner crossing behind you.',
   [
     [2, 4],
     [29, 12],
@@ -552,10 +552,10 @@ rift(
     [6, 2, 29, 6, 2],
   ],
   [[3, 16, 8]],
-);
+)
 rift(
-  "Fallout",
-  "Split the eruption markers across two islands.",
+  'Fallout',
+  'Split the eruption markers across two islands.',
   [
     [2, 3],
     [2, 13],
@@ -585,10 +585,10 @@ rift(
     [7, 4, 18, 6],
   ],
   [[6, 28, 8]],
-);
+)
 rift(
-  "Fire Escape",
-  "Mine a shortcut through the furnace doors.",
+  'Fire Escape',
+  'Mine a shortcut through the furnace doors.',
   [
     [2, 2],
     [29, 14],
@@ -617,10 +617,10 @@ rift(
     [20, 19, 26, 6, 5],
     [4, 4, 15, 1, 16],
   ],
-);
+)
 rift(
-  "Flood Gates",
-  "Watch both banks as the middle vents flare.",
+  'Flood Gates',
+  'Watch both banks as the middle vents flare.',
   [
     [2, 6],
     [29, 10],
@@ -649,10 +649,10 @@ rift(
     [4, 2, 15, 6, 16],
     [3, 7, 28, 4, 3],
   ],
-);
+)
 rift(
-  "Twin Kilns",
-  "Break the kiln doors to attack the mortars.",
+  'Twin Kilns',
+  'Break the kiln doors to attack the mortars.',
   [
     [2, 3],
     [2, 13],
@@ -682,10 +682,10 @@ rift(
     [6, 18, 28, 3],
     [19, 19, 25, 7],
   ],
-);
+)
 rift(
-  "Blister Ridge",
-  "Use the ridge as cover from the far snipers.",
+  'Blister Ridge',
+  'Use the ridge as cover from the far snipers.',
   [
     [2, 1],
     [29, 15],
@@ -716,10 +716,10 @@ rift(
     [4, 3, 22, 7, 9],
     [20, 7, 16, 6, 15],
   ],
-);
+)
 rift(
-  "Meltwater",
-  "Meet on the far side of the lava lake.",
+  'Meltwater',
+  'Meet on the far side of the lava lake.',
   [
     [2, 5],
     [2, 11],
@@ -747,10 +747,10 @@ rift(
     [7, 7, 9, 1],
   ],
   [[6, 29, 8]],
-);
+)
 rift(
-  "Bellows Run",
-  "Push down parallel passages, then turn inward.",
+  'Bellows Run',
+  'Push down parallel passages, then turn inward.',
   [
     [1, 2],
     [30, 14],
@@ -782,10 +782,10 @@ rift(
     [4, 5, 9, 6, 22],
   ],
   [[3, 16, 8]],
-);
+)
 rift(
-  "Quartz Split",
-  "Cut the middle barricade to expose the armored column.",
+  'Quartz Split',
+  'Cut the middle barricade to expose the armored column.',
   [
     [2, 3],
     [2, 13],
@@ -821,10 +821,10 @@ rift(
     [7, 14, 8],
     [3, 28, 8],
   ],
-);
+)
 rift(
-  "Lava Crown",
-  "Trade aggro through the north and south vents.",
+  'Lava Crown',
+  'Trade aggro through the north and south vents.',
   [
     [2, 8],
     [29, 8],
@@ -856,10 +856,10 @@ rift(
     [5, 3, 27, 5, 4],
     [7, 7, 8, 6, 23],
   ],
-);
+)
 rift(
-  "The Fire Brigade",
-  "Collapse one flank first to escape the crossfire.",
+  'The Fire Brigade',
+  'Collapse one flank first to escape the crossfire.',
   [
     [2, 4],
     [2, 12],
@@ -901,10 +901,10 @@ rift(
     [3, 20, 8],
     [1, 28, 8],
   ],
-);
+)
 rift(
-  "The Last Crucible",
-  "Flank the shield. The gun targets one tank while eruptions chase the other.",
+  'The Last Crucible',
+  'Flank the shield. The gun targets one tank while eruptions chase the other.',
   [
     [2, 4],
     [29, 12],
@@ -928,4 +928,4 @@ rift(
   ],
   [],
   [[21, 16, 8]],
-);
+)

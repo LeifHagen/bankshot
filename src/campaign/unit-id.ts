@@ -1,0 +1,26 @@
+// Persisted in saves and arena definitions. Never renumber existing units.
+export const Unit = {
+  Player: 0,
+  Sentry: 1,
+  Skipper: 2,
+  Prism: 3,
+  Hornet: 4,
+  Mortar: 5,
+  Flare: 6,
+  Hound: 7,
+  Ram: 8,
+  Bastion: 9,
+  Gecko: 10,
+  Tempest: 11,
+  KingRicochet: 12,
+  Ironbark: 13,
+  VanishingSun: 14,
+  Jack: 15,
+  Sprinkler: 16,
+  Mirage: 17,
+  Cinder: 18,
+  Anvil: 19,
+  Caldera: 20,
+  Crucible: 21,
+} as const
+export type UnitId = (typeof Unit)[keyof typeof Unit]

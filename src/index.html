@@ -3,7 +3,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Bankshot • Pocket Armor</title>
-  <link rel="icon" type="image/svg+xml" href="icons/hot-shot.svg" />
+  <link rel="icon" type="image/svg+xml" href="assets/branding/hot-shot.svg" />
   <style>
     * {
       box-sizing: border-box;
@@ -94,13 +94,13 @@
       font: bold 13px monospace;
       color: #575647;
     }
-    body[data-zone="1"] {
+    body[data-zone='1'] {
       background-color: #edf1dd;
     }
-    body[data-zone="2"] {
+    body[data-zone='2'] {
       background-color: #dceae1;
     }
-    body[data-zone="3"] {
+    body[data-zone='3'] {
       background-color: #f6e1d4;
     }
     @media (max-width: 760px) {
@@ -229,10 +229,10 @@
       position: relative;
       container-type: inline-size;
     }
-    body[data-zone="3"]:not(.menu) main {
+    body[data-zone='3']:not(.menu) main {
       width: min(98vw, 1320px, calc((100vh - 175px) * 1.82));
     }
-    body[data-zone="3"] section {
+    body[data-zone='3'] section {
       margin-top: 8px;
     }
     #performanceStats {
@@ -321,7 +321,7 @@
       font-size: 0.83em;
       padding: 0.73em 0.4em;
     }
-    #front #modes button[aria-pressed="true"] {
+    #front #modes button[aria-pressed='true'] {
       background: #21394b;
       color: white;
     }
@@ -331,7 +331,7 @@
       min-height: 1.3em;
     }
     #front > button:after {
-      content: "›";
+      content: '›';
       font-size: 1.45em;
       line-height: 0.6;
     }
@@ -403,7 +403,7 @@
       padding: 0.6em;
       font-size: 0.85em;
     }
-    #lobby button[aria-pressed="true"],
+    #lobby button[aria-pressed='true'],
     #levels .current {
       background: #ffae61;
     }
@@ -534,7 +534,7 @@
     #lobby #roster button.unknown {
       background: #ddd8c9;
     }
-    #lobby #roster button[aria-pressed="true"] {
+    #lobby #roster button[aria-pressed='true'] {
       background: #ffad55;
       outline: 0.16em solid #ed5829;
       outline-offset: 0.12em;
@@ -547,7 +547,7 @@
       opacity: 0.67;
     }
     #roster .unknown:after {
-      content: "?";
+      content: '?';
       position: absolute;
       color: white;
       font-weight: 1000;
@@ -586,7 +586,9 @@
   </style>
   <main>
     <header>
-      <div class="brand"><img src="icons/hot-shot.svg" alt="" />BANKSHOT</div>
+      <div class="brand">
+        <img src="assets/branding/hot-shot.svg" alt="" />BANKSHOT
+      </div>
       <button id="home">Home</button>
       <nav aria-label="Campaign">
         <select id="chapter" aria-label="Chapter"></select
@@ -624,7 +626,7 @@
       <div id="performanceStats" hidden></div>
       <div id="lobby" hidden>
         <div id="front">
-          <h1><img src="icons/hot-shot.svg" alt="" />BANKSHOT</h1>
+          <h1><img src="assets/branding/hot-shot.svg" alt="" />BANKSHOT</h1>
           <div id="modes" role="group" aria-label="Campaign mode">
             <button id="solo">1P · Solo</button
             ><button id="duo">2P · Co-op</button>

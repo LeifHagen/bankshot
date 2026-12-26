@@ -5,7 +5,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY server/*.ts ./server/
 COPY src ./src
 COPY assets ./assets
-COPY tools/build.cjs ./tools/
+COPY tools/build.cjs tools/boundaries.cjs ./tools/
 RUN node tools/build.cjs --site-only
 
 FROM node:22-alpine AS runtime

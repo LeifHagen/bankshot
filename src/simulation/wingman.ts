@@ -1,163 +1,175 @@
-import type { Arena, Point, Tank, Input } from "./model.js";
-import { distance, clearPath } from "./geometry.js";
-import { canOccupy } from "./arena.js";
-import { geckoHidden } from "./enemies.js";
+import { Unit } from '../campaign/unit-id.ts'
+import { cardinalSteps, snapToTile } from '../simulation/rules.ts'
+import { canOccupy } from './arena.ts'
+import { geckoHidden } from './enemies.ts'
+import { clearPath, distance } from './geometry.ts'
+import type { Arena, Input, Point, Tank } from './model.ts'
 // Only the local preview generates P2 input. The simulation accepts two independent frames.
 export function previewInputs(
-  g: Arena,
+  world: Arena,
   input: Input,
 ): [Input | null, Input | null] {
-  const [blue, partner] = g.players;
-  if (!partner?.alive) return [input, null];
-  if (!blue.alive) return [null, input];
-  return [input, wingman(g, partner)];
+  const partner = world.players[1]
+  if (!partner?.alive) return [input, null]
+  if (!world.player.alive) return [null, input]
+  return [input, wingman(world, partner)]
 }
-function wingmanPathClear(g: Arena, t: Tank, a: Point, b: Point) {
-  const steps = Math.ceil(distance(a, b) / 5);
+function wingmanPathClear(world: Arena, tank: Tank, a: Point, b: Point) {
+  const steps = Math.ceil(distance(a, b) / 5)
   for (let i = 1; i <= steps; i++)
     if (
       !canOccupy(
-        g,
-        t,
+        world,
+        tank,
         a.x + ((b.x - a.x) * i) / steps,
         a.y + ((b.y - a.y) * i) / steps,
       )
     )
-      return false;
-  return true;
+      return false
+  return true
 }
 // Search from the tank to a firing position, not through the target or across a pit.
-function firingRoute(g: Arena, t: Tank, mark: Tank) {
+function firingRoute(world: Arena, tank: Tank, mark: Tank) {
   const start = {
-    x: Math.floor(t.x / 50) * 50 + 25,
-    y: Math.floor(t.y / 50) * 50 + 25,
-  };
+    x: snapToTile(tank.x),
+    y: snapToTile(tank.y),
+  }
   const queue = [start],
     parent = new Map<number, Point | null>([
-      [start.x + start.y * g.width, null],
-    ]);
+      [start.x + start.y * world.width, null],
+    ])
   for (const point of queue) {
-    if (distance(point, mark) < 390 && clearPath(point, mark, g.walls, 6)) {
-      let next: Point | null | undefined = point;
-      while (next && !wingmanPathClear(g, t, t, next))
-        next = parent.get(next.x + next.y * g.width);
-      if (next && distance(t, next) > 3) return next;
+    if (distance(point, mark) < 390 && clearPath(point, mark, world.walls, 6)) {
+      let next: Point | null | undefined = point
+      while (next && !wingmanPathClear(world, tank, tank, next))
+        next = parent.get(next.x + next.y * world.width)
+      if (next && distance(tank, next) > 3) return next
     }
-    for (const [dx, dy] of [
-      [50, 0],
-      [-50, 0],
-      [0, 50],
-      [0, -50],
-    ]) {
+    for (const [dx, dy] of cardinalSteps) {
       const x = point.x + dx,
         y = point.y + dy,
-        key = x + y * g.width;
-      if (parent.has(key) || !canOccupy(g, t, x, y)) continue;
+        key = x + y * world.width
+      if (parent.has(key) || !canOccupy(world, tank, x, y)) continue
       if (
         point === start &&
-        !wingmanPathClear(g, t, t, start) &&
-        !wingmanPathClear(g, t, t, { x, y })
+        !wingmanPathClear(world, tank, tank, start) &&
+        !wingmanPathClear(world, tank, tank, { x, y })
       )
-        continue;
-      parent.set(key, point);
-      queue.push({ x, y });
+        continue
+      parent.set(key, point)
+      queue.push({ x, y })
     }
   }
-  return start;
+  return start
 }
-function wingman(g: Arena, t: Tank): Input | null {
+function wingman(world: Arena, tank: Tank): Input | null {
   if (
-    t.plan &&
-    (t.planUntil ?? 0) > g.time &&
-    t.mark?.alive &&
-    (!t.waypoint || distance(t, t.waypoint) > 4)
+    tank.plan &&
+    (tank.planUntil ?? 0) > world.time &&
+    tank.mark?.alive &&
+    (!tank.waypoint || distance(tank, tank.waypoint) > 4)
   )
-    return { ...t.plan, mine: false, fire: false };
+    return { ...tank.plan, mine: false, fire: false }
   let mark,
     open = false,
-    best = Infinity;
-  for (const enemy of g.tanks) {
-    if (!enemy.id || !enemy.alive || geckoHidden(g, enemy)) continue;
-    const visible = clearPath(t, enemy, g.walls, 6);
+    best = Infinity
+  for (const enemy of world.tanks) {
+    if (!enemy.id || !enemy.alive || geckoHidden(world, enemy)) continue
+    const visible = clearPath(tank, enemy, world.walls, 6)
     const score =
-      distance(t, enemy) + (visible ? 0 : 350) - (t.mark === enemy ? 70 : 0);
+      distance(tank, enemy) +
+      (visible ? 0 : 350) -
+      (tank.mark === enemy ? 70 : 0)
     if (score < best) {
-      best = score;
-      mark = enemy;
-      open = visible;
+      best = score
+      mark = enemy
+      open = visible
     }
   }
-  if (!mark) return null;
-  const prior = t.mark === mark ? t.waypoint : null;
-  t.mark = mark;
-  const range = distance(t, mark),
-    angle = Math.atan2(mark.y - t.y, mark.x - t.x);
-  const side = Math.sin(g.time * 1.7) > 0 ? 1 : -1;
+  if (!mark) return null
+  const prior = tank.mark === mark ? tank.waypoint : null
+  tank.mark = mark
+  const range = distance(tank, mark),
+    angle = Math.atan2(mark.y - tank.y, mark.x - tank.x)
+  const side = Math.sin(world.time * 1.7) > 0 ? 1 : -1
   let dx = -side * Math.sin(angle),
-    dy = side * Math.cos(angle);
-  t.waypoint = null;
+    dy = side * Math.cos(angle)
+  tank.waypoint = null
   if (!open || range > 425) {
     const point =
-        prior && distance(t, prior) > 4 && wingmanPathClear(g, t, t, prior)
+        prior &&
+        distance(tank, prior) > 4 &&
+        wingmanPathClear(world, tank, tank, prior)
           ? prior
-          : firingRoute(g, t, mark),
-      heading = Math.atan2(point.y - t.y, point.x - t.x);
-    t.waypoint = point;
-    dx = Math.cos(heading);
-    dy = Math.sin(heading);
+          : firingRoute(world, tank, mark),
+      heading = Math.atan2(point.y - tank.y, point.x - tank.x)
+    tank.waypoint = point
+    dx = Math.cos(heading)
+    dy = Math.sin(heading)
   } else if (range < 155) {
-    dx = -Math.cos(angle);
-    dy = -Math.sin(angle);
+    dx = -Math.cos(angle)
+    dy = -Math.sin(angle)
   }
-  let mine = false;
+  let mine = false
   if (
     range < 165 &&
-    [7, 8, 13].includes(mark.id) &&
-    !((t.nextMine ?? 0) > g.time)
+    (mark.id === Unit.Hound ||
+      mark.id === Unit.Ram ||
+      mark.id === Unit.Ironbark) &&
+    !((tank.nextMine ?? 0) > world.time)
   ) {
-    mine = true;
-    t.nextMine = g.time + 4;
+    mine = true
+    tank.nextMine = world.time + 4
   }
-  for (const s of g.shots) {
-    if (!s.owner.id) continue;
-    const speed = Math.hypot(s.dx, s.dy),
-      x = t.x - s.x,
-      y = t.y - s.y;
-    const along = (x * s.dx + y * s.dy) / speed,
-      across = (y * s.dx - x * s.dy) / speed;
+  for (const shell of world.shots) {
+    if (!shell.owner.id) continue
+    const speed = Math.hypot(shell.dx, shell.dy),
+      x = tank.x - shell.x,
+      y = tank.y - shell.y
+    const along = (x * shell.dx + y * shell.dy) / speed,
+      across = (y * shell.dx - x * shell.dy) / speed
     if (along > 0 && along < 130 && Math.abs(across) < 31) {
-      const sign = across < 0 ? -1 : 1;
-      t.waypoint = null;
-      dx = (-sign * s.dy) / speed;
-      dy = (sign * s.dx) / speed;
-      break;
+      const sign = across < 0 ? -1 : 1
+      tank.waypoint = null
+      dx = (-sign * shell.dy) / speed
+      dy = (sign * shell.dx) / speed
+      break
     }
   }
   const hazard =
-    g.mines.find((m) => distance(t, m) < 118) ??
-    g.zones.find((z) => distance(t, z) < z.radius + 40);
+    world.mines.find((m) => distance(tank, m) < 118) ??
+    world.zones.find((z) => distance(tank, z) < z.radius + 40)
   if (hazard) {
-    t.waypoint = null;
-    const escape = Math.atan2(t.y - hazard.y, t.x - hazard.x);
-    dx = Math.cos(escape);
-    dy = Math.sin(escape);
+    tank.waypoint = null
+    const escape = Math.atan2(tank.y - hazard.y, tank.x - hazard.x)
+    dx = Math.cos(escape)
+    dy = Math.sin(escape)
   }
-  if (!t.waypoint) {
-    const heading = Math.atan2(dy, dx);
+  if (!tank.waypoint) {
+    const heading = Math.atan2(dy, dx)
     for (const turn of [0, 1, -1, 2, -2, 3, -3, 4]) {
-      const a = heading + (turn * Math.PI) / 4;
+      const a = heading + (turn * Math.PI) / 4
       const x = Math.cos(a),
-        y = Math.sin(a);
-      if (wingmanPathClear(g, t, t, { x: t.x + 32 * x, y: t.y + 32 * y })) {
-        dx = x;
-        dy = y;
-        break;
+        y = Math.sin(a)
+      if (
+        wingmanPathClear(world, tank, tank, {
+          x: tank.x + 32 * x,
+          y: tank.y + 32 * y,
+        })
+      ) {
+        dx = x
+        dy = y
+        break
       }
     }
   }
-  const fire = open && !((t.fireAt ?? 0) > g.time) && t.ammo > 0 && t.cool <= 0;
-  if (fire) t.fireAt = g.time + 0.64;
-  t.planUntil = g.time + 0.11;
-  t.plan = { dx, dy, x: mark.x, y: mark.y, fire, mine };
-  return t.plan;
+  const fire =
+    open &&
+    !((tank.fireAt ?? 0) > world.time) &&
+    tank.ammo > 0 &&
+    tank.cool <= 0
+  if (fire) tank.fireAt = world.time + 0.64
+  tank.planUntil = world.time + 0.11
+  tank.plan = { dx, dy, x: mark.x, y: mark.y, fire, mine }
+  return tank.plan
 }

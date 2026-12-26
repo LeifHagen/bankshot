@@ -1,33 +1,6 @@
-import type { Tile, Spawn } from "./types.js";
-import { maps, trenches } from "./toy.js";
-export const chapterLength = 15;
-export const chapters = [
-  {
-    name: "Toy Box",
-    cols: 20,
-    rows: 11,
-    tip: "Mine the crates to open a path",
-  },
-  {
-    name: "The Yard",
-    cols: 24,
-    rows: 13,
-    tip: "Tall grass slows all tanks",
-  },
-  {
-    name: "Wild Ruins",
-    cols: 28,
-    rows: 15,
-    tip: "Golden chevrons boost all tanks",
-  },
-  {
-    name: "Ember Rift",
-    cols: 32,
-    rows: 17,
-    tip: "Cross vents while dark. Red means danger. Shoot over lava.",
-  },
-];
-export const fields = new Map<string, Tile[]>();
+import { maps, trenches } from './toy.ts'
+import type { Spawn, Tile } from './types.ts'
+export const fields = new Map<string, Tile[]>()
 // Rectangles are in tiles: solid cover, water, then traversable terrain.
 export function level(
   name: string,
@@ -36,12 +9,12 @@ export function level(
   terrain: Tile[],
   enemies: Spawn[],
 ) {
-  maps.push([name, walls, enemies]);
-  trenches.set(name, water);
-  fields.set(name, terrain);
+  maps.push([name, walls, enemies])
+  trenches.set(name, water)
+  fields.set(name, terrain)
 }
 level(
-  "Toybox Uprising",
+  'Toybox Uprising',
   [
     [4, 3, 1, 5],
     [8, 1, 1, 3],
@@ -73,9 +46,9 @@ level(
     [15, 6, 3],
     [1, 6, 7],
   ],
-);
+)
 level(
-  "Castle Keep",
+  'Castle Keep',
   [
     [5, 2, 2, 1],
     [5, 8, 2, 1],
@@ -89,9 +62,9 @@ level(
   ],
   [],
   [[12, 16, 5]],
-);
+)
 level(
-  "Garden Gate",
+  'Garden Gate',
   [
     [5, 2, 1, 3],
     [5, 8, 1, 3],
@@ -109,9 +82,9 @@ level(
     [1, 21, 2],
     [2, 21, 10],
   ],
-);
+)
 level(
-  "The Long Lawn",
+  'The Long Lawn',
   [
     [6, 1, 1, 6],
     [10, 8, 5, 1],
@@ -131,9 +104,9 @@ level(
     [8, 19, 3],
     [3, 21, 9],
   ],
-);
+)
 level(
-  "Daisy Chain",
+  'Daisy Chain',
   [
     [4, 3, 3, 1],
     [4, 9, 3, 1],
@@ -156,9 +129,9 @@ level(
     [4, 20, 2],
     [1, 17, 4],
   ],
-);
+)
 level(
-  "Potting Shed",
+  'Potting Shed',
   [
     [4, 4, 4, 1],
     [4, 8, 4, 1],
@@ -181,9 +154,9 @@ level(
     [2, 21, 4],
     [8, 18, 9],
   ],
-);
+)
 level(
-  "Rain Barrels",
+  'Rain Barrels',
   [
     [5, 2, 2, 2],
     [5, 9, 2, 2],
@@ -205,9 +178,9 @@ level(
     [5, 21, 6],
     [2, 4, 1],
   ],
-);
+)
 level(
-  "Hedge Maze",
+  'Hedge Maze',
   [
     [5, 0, 1, 3],
     [5, 3, -1, 2],
@@ -230,9 +203,9 @@ level(
     [5, 21, 10],
     [4, 11, 7],
   ],
-);
+)
 level(
-  "Birdbath",
+  'Birdbath',
   [
     [4, 3, 4, 1],
     [4, 9, 4, 1],
@@ -252,9 +225,9 @@ level(
     [8, 12, 11],
     [3, 18, 7],
   ],
-);
+)
 level(
-  "Stepping Stones",
+  'Stepping Stones',
   [
     [5, 4, 2, 2],
     [8, 8, 2, 2],
@@ -279,9 +252,9 @@ level(
     [4, 21, 7],
     [2, 14, 1],
   ],
-);
+)
 level(
-  "Compost Corner",
+  'Compost Corner',
   [
     [4, 1, 1, 4],
     [4, 8, 1, 4],
@@ -303,9 +276,9 @@ level(
     [7, 9, 11],
     [8, 21, 6],
   ],
-);
+)
 level(
-  "Fence Line",
+  'Fence Line',
   [
     [4, 3, 6, 1],
     [4, 9, 6, 1],
@@ -328,9 +301,9 @@ level(
     [8, 15, 8],
     [16, 15, 4],
   ],
-);
+)
 level(
-  "Sprinklers",
+  'Sprinklers',
   [
     [6, 2, 1, 3],
     [6, 8, 1, 3],
@@ -352,9 +325,9 @@ level(
     [7, 8, 9],
     [9, 21, 8],
   ],
-);
+)
 level(
-  "Last Light",
+  'Last Light',
   [
     [4, 5, 3, 1],
     [7, 8, 1, 4],
@@ -379,9 +352,9 @@ level(
     [6, 21, 10],
     [16, 3, 2],
   ],
-);
+)
 level(
-  "King of the Yard",
+  'King of the Yard',
   [
     [5, 3, 3, 1],
     [5, 9, 3, 1],
@@ -406,9 +379,9 @@ level(
     [5, 17, 1],
     [6, 17, 11],
   ],
-);
+)
 level(
-  "Garden Stampede",
+  'Garden Stampede',
   [
     [5, 4, 1, 5],
     [8, 2, 3, 1],
@@ -448,9 +421,9 @@ level(
     [16, 6, 10],
     [8, 16, 6],
   ],
-);
+)
 level(
-  "The Walled Garden",
+  'The Walled Garden',
   [
     [5, 3, 3, 1],
     [5, 9, 3, 1],
@@ -469,9 +442,9 @@ level(
     [17, 7, 3, 2],
   ],
   [[13, 19, 6]],
-);
+)
 level(
-  "Into the Green",
+  'Into the Green',
   [
     [6, 2, 1, 4],
     [6, 9, 1, 4],
@@ -493,9 +466,9 @@ level(
     [2, 23, 3],
     [4, 23, 11],
   ],
-);
+)
 level(
-  "River Fork",
+  'River Fork',
   [
     [5, 4, 3, 1],
     [5, 10, 3, 1],
@@ -517,9 +490,9 @@ level(
     [5, 24, 7],
     [1, 21, 12],
   ],
-);
+)
 level(
-  "Vine Swing",
+  'Vine Swing',
   [
     [4, 3, 6, 1],
     [7, 7, 1, 5],
@@ -542,9 +515,9 @@ level(
     [10, 18, 10],
     [6, 4, 13],
   ],
-);
+)
 level(
-  "Sun Temple",
+  'Sun Temple',
   [
     [5, 4, 3, 1],
     [5, 10, 3, 1],
@@ -568,9 +541,9 @@ level(
     [10, 24, 3],
     [10, 24, 11],
   ],
-);
+)
 level(
-  "Twin Falls",
+  'Twin Falls',
   [
     [6, 2, 1, 5],
     [6, 8, 1, 5],
@@ -592,9 +565,9 @@ level(
     [6, 24, 7],
     [7, 7, 1],
   ],
-);
+)
 level(
-  "Lost Causeway",
+  'Lost Causeway',
   [
     [4, 5, 5, 1],
     [4, 9, 5, 1],
@@ -618,9 +591,9 @@ level(
     [7, 14, 7],
     [2, 4, 1],
   ],
-);
+)
 level(
-  "Orchid Hollow",
+  'Orchid Hollow',
   [
     [6, 3, 2, 2],
     [6, 10, 2, 2],
@@ -641,9 +614,9 @@ level(
     [5, 16, 1],
     [4, 16, 13],
   ],
-);
+)
 level(
-  "Stone Serpent",
+  'Stone Serpent',
   [
     [5, 0, 1, 3],
     [5, 3, -1, 2],
@@ -672,9 +645,9 @@ level(
     [11, 19, 3],
     [6, 26, 6],
   ],
-);
+)
 level(
-  "Emerald Steps",
+  'Emerald Steps',
   [
     [4, 3, 4, 1],
     [7, 6, 4, 1],
@@ -701,9 +674,9 @@ level(
     [4, 8, 12],
     [3, 19, 3],
   ],
-);
+)
 level(
-  "Floodplain",
+  'Floodplain',
   [
     [7, 3, 1, 3],
     [7, 9, 1, 3],
@@ -730,9 +703,9 @@ level(
     [10, 21, 1],
     [11, 25, 7],
   ],
-);
+)
 level(
-  "Canopy",
+  'Canopy',
   [
     [5, 4, 4, 1],
     [8, 8, 1, 4],
@@ -758,9 +731,9 @@ level(
     [6, 25, 3],
     [17, 25, 11],
   ],
-);
+)
 level(
-  "Jaguar Pass",
+  'Jaguar Pass',
   [
     [4, 4, 2, 2],
     [4, 9, 2, 2],
@@ -788,9 +761,9 @@ level(
     [6, 14, 13],
     [4, 21, 2],
   ],
-);
+)
 level(
-  "Heart of the Ruins",
+  'Heart of the Ruins',
   [
     [6, 3, 3, 1],
     [6, 11, 3, 1],
@@ -819,9 +792,9 @@ level(
     [6, 18, 13],
     [7, 22, 7],
   ],
-);
+)
 level(
-  "The Last Legion",
+  'The Last Legion',
   [
     [5, 5, 1, 5],
     [8, 3, 3, 1],
@@ -866,9 +839,9 @@ level(
     [10, 22, 2],
     [17, 22, 12],
   ],
-);
+)
 level(
-  "Throne of Vines",
+  'Throne of Vines',
   [
     [6, 4, 2, 1],
     [6, 10, 2, 1],
@@ -889,4 +862,4 @@ level(
     [20, 6, 4, 3],
   ],
   [[14, 23, 7]],
-);
+)

@@ -1,5 +1,6 @@
-import "./caldera.js";
-import "./duo-wilds.js";
-export { duoMaps } from "./duo.js";
-export { maps, trenches } from "./toy.js";
-export { chapterLength, chapters, fields } from "./campaign.js";
+import './caldera.ts'
+import './duo-wilds.ts'
+export { fields } from './campaign.ts'
+export { chapterLength, chapters } from './chapters.ts'
+export { duoMaps } from './duo.ts'
+export { maps, trenches } from './toy.ts'

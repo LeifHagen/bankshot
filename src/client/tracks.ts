@@ -1,5 +1,11 @@
-import parade from "../../assets/wooden-parade.wav";
-import garden from "../../assets/garden-patrol.wav";
-import canopy from "../../assets/canopy-run.wav";
-import ember from "../../assets/ember-rift.wav";
-export const tracks = [parade, garden, canopy, ember];
+import canopy from '../../assets/audio/canopy-run.wav'
+import ember from '../../assets/audio/ember-rift.wav'
+import garden from '../../assets/audio/garden-patrol.wav'
+import parade from '../../assets/audio/wooden-parade.wav'
+import type { chapters } from '../campaign/chapters.ts'
+export const tracks = {
+  'wooden-parade': parade,
+  'garden-patrol': garden,
+  'canopy-run': canopy,
+  'ember-rift': ember,
+} satisfies Record<(typeof chapters)[number]['track'], string>

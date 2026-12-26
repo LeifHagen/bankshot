@@ -1,17 +1,19 @@
-import type { Tile, Spawn, Mission } from "./types.js";
-type Pair = [number, number, number, number, number?];
-type Ground = [number, number | null, number, number, number?];
-import { chapters } from "./campaign.js";
+import { at } from '../at.ts'
+import type { Mission, Spawn, Tile } from './types.ts'
+import type { UnitId } from './unit-id.ts'
+type Pair = [number, number, number, number, number?]
+type Ground = [number, number | null, number, number, number?]
+import { chapters } from './chapters.ts'
 // Upper/lower lanes share a footprint. Optional fifth coordinate offsets the lower piece.
-export const duoMaps: Mission[] = [];
+export const duoMaps: Mission[] = []
 function duoChapter(chapter: number) {
-  const { cols, rows } = chapters[chapter],
-    mid = (rows - 1) / 2;
+  const { cols, rows } = at(chapters, chapter),
+    mid = (rows - 1) / 2
   const pair = (pieces: Pair[]): Tile[] =>
     pieces.flatMap<Tile>(([x, y, w, h, lower = x]) => [
       [x, y, w, h],
       [lower, rows - y - h, w, h],
-    ]);
+    ])
   return function add(
     name: string,
     brief: string,
@@ -20,27 +22,27 @@ function duoChapter(chapter: number) {
     center: [number, number, number?][],
     water: Ground[],
     ground: Ground[],
-    guards: Pair[],
+    guards: [UnitId, UnitId, number, number, number?][],
     flankers: Spawn[] = [],
   ) {
-    const spawns = starts.map<Spawn>(([x, y]) => [0, x, y]);
+    const spawns = starts.map<Spawn>(([x, y]) => [0, x, y])
     const enemies = guards.flatMap<Spawn>(([a, b, x, y, lower = x]) => [
       [a, x, y],
       [b, lower, rows - 1 - y],
-    ]);
-    enemies.push(...flankers);
+    ])
+    enemies.push(...flankers)
     const waist = center.map<Tile>(([x, w, height = 1]) => [
       x,
       mid - (height - 1) / 2,
       w,
       height,
-    ]);
+    ])
     const rectangles = (pieces: Ground[]): Tile[] =>
       pieces.flatMap<Tile>(([x, y, w, h, lower]) =>
         y === null
           ? [[x, mid - (h - 1) / 2, w, h]]
-          : pair([[x, y, w, h, lower]]),
-      );
+          : pair([[x, y, w, h, lower ?? x]]),
+      )
     duoMaps.push({
       name,
       brief,
@@ -52,17 +54,17 @@ function duoChapter(chapter: number) {
       chapter,
       cols,
       rows,
-    });
-  };
+    })
+  }
 }
-const toy = duoChapter(0);
-const yard = duoChapter(1);
-export const ruins = duoChapter(2);
-export const rift = duoChapter(3);
+const toy = duoChapter(0)
+const yard = duoChapter(1)
+export const ruins = duoChapter(2)
+export const rift = duoChapter(3)
 
 toy(
-  "Bookends",
-  "Hold one lane each. Fire across the center gap.",
+  'Bookends',
+  'Hold one lane each. Fire across the center gap.',
   [
     [2, 2],
     [2, 8],
@@ -78,10 +80,10 @@ toy(
     [1, 1, 17, 1],
     [1, 1, 10, 3],
   ],
-);
+)
 toy(
-  "Skipping Stones",
-  "Bait a dodge toward the other gun.",
+  'Skipping Stones',
+  'Bait a dodge toward the other gun.',
   [
     [2, 3],
     [2, 7],
@@ -100,10 +102,10 @@ toy(
     [2, 2, 16, 2],
     [1, 1, 10, 1],
   ],
-);
+)
 toy(
-  "Wind-up Chase",
-  "Draw the hounds past your partner’s firing lane.",
+  'Wind-up Chase',
+  'Draw the hounds past your partner’s firing lane.',
   [
     [2, 2],
     [17, 8],
@@ -119,10 +121,10 @@ toy(
     [7, 7, 15, 1, 4],
     [1, 2, 9, 2, 10],
   ],
-);
+)
 toy(
-  "Paper Planes",
-  "Use the long rails to bank around the towers.",
+  'Paper Planes',
+  'Use the long rails to bank around the towers.',
   [
     [1, 5],
     [3, 5],
@@ -139,10 +141,10 @@ toy(
     [1, 2, 9, 1],
   ],
   [[1, 18, 5]],
-);
+)
 toy(
-  "Drawbridge",
-  "Blow the center gates or take the long way around.",
+  'Drawbridge',
+  'Blow the center gates or take the long way around.',
   [
     [2, 1],
     [2, 9],
@@ -163,10 +165,10 @@ toy(
     [1, 1, 17, 1],
   ],
   [[7, 8, 5]],
-);
+)
 toy(
-  "Marble Run",
-  "Keep moving as the center fills with mines.",
+  'Marble Run',
+  'Keep moving as the center fills with mines.',
   [
     [3, 3],
     [16, 7],
@@ -183,10 +185,10 @@ toy(
     [2, 1, 11, 3, 8],
   ],
   [[3, 12, 5]],
-);
+)
 toy(
-  "Split Decision",
-  "Shoot down the middle while your partner closes from the side.",
+  'Split Decision',
+  'Shoot down the middle while your partner closes from the side.',
   [
     [1, 1],
     [2, 7],
@@ -206,10 +208,10 @@ toy(
     [2, 4, 9, 2],
     [1, 1, 15, 4],
   ],
-);
+)
 toy(
-  "Spring Loaded",
-  "Stay off the rails when Jack winds up.",
+  'Spring Loaded',
+  'Stay off the rails when Jack winds up.',
   [
     [2, 2],
     [17, 8],
@@ -229,10 +231,10 @@ toy(
     [7, 2, 9, 2, 10],
   ],
   [[4, 12, 5]],
-);
+)
 toy(
-  "Pencil Case",
-  "Breach the two dividers to reunite.",
+  'Pencil Case',
+  'Breach the two dividers to reunite.',
   [
     [2, 3],
     [2, 7],
@@ -254,10 +256,10 @@ toy(
     [7, 7, 10, 1, 8],
     [1, 5, 14, 1],
   ],
-);
+)
 toy(
-  "Twin Castles",
-  "Clear the corner sentries before attacking the keep.",
+  'Twin Castles',
+  'Clear the corner sentries before attacking the keep.',
   [
     [1, 5],
     [18, 5],
@@ -276,10 +278,10 @@ toy(
     [3, 4, 17, 1, 2],
   ],
   [[7, 7, 5]],
-);
+)
 toy(
-  "Tin Soldiers",
-  "One tank covers the crossing; the other clears the back row.",
+  'Tin Soldiers',
+  'One tank covers the crossing; the other clears the back row.',
   [
     [2, 2],
     [3, 9],
@@ -300,10 +302,10 @@ toy(
     [2, 2, 8, 3, 10],
   ],
   [[7, 14, 5]],
-);
+)
 toy(
-  "Pin Cushion",
-  "Fight from opposite ends of the pinwheel.",
+  'Pin Cushion',
+  'Fight from opposite ends of the pinwheel.',
   [
     [2, 1],
     [17, 9],
@@ -321,10 +323,10 @@ toy(
     [4, 15, 9, 4, 10],
   ],
   [[3, 16, 5]],
-);
+)
 toy(
-  "Last Recess",
-  "Open the center only when both flanks are safe.",
+  'Last Recess',
+  'Open the center only when both flanks are safe.',
   [
     [2, 3],
     [2, 7],
@@ -348,10 +350,10 @@ toy(
     [4, 6, 16, 4],
   ],
   [[2, 18, 5]],
-);
+)
 toy(
-  "Toybox Riot",
-  "Clear a lane together before splitting up.",
+  'Toybox Riot',
+  'Clear a lane together before splitting up.',
   [
     [2, 2],
     [2, 8],
@@ -381,10 +383,10 @@ toy(
     [1, 16, 5],
     [1, 10, 5],
   ],
-);
+)
 toy(
-  "Royal Fork",
-  "Keep the King between you. His bank shots threaten both sides.",
+  'Royal Fork',
+  'Keep the King between you. His bank shots threaten both sides.',
   [
     [2, 2],
     [17, 8],
@@ -405,11 +407,11 @@ toy(
   [],
   [],
   [[12, 10, 5]],
-);
+)
 
 yard(
-  "Open Season",
-  "Draw the charge across the pond, then strike from behind.",
+  'Open Season',
+  'Draw the charge across the pond, then strike from behind.',
   [
     [2, 3],
     [2, 9],
@@ -426,10 +428,10 @@ yard(
     [1, 2, 21, 1],
     [4, 1, 20, 5],
   ],
-);
+)
 yard(
-  "Back Gate",
-  "Cut through the hedges to cover your partner.",
+  'Back Gate',
+  'Cut through the hedges to cover your partner.',
   [
     [2, 2],
     [21, 10],
@@ -450,10 +452,10 @@ yard(
     [4, 3, 10, 1, 13],
     [1, 1, 16, 4, 7],
   ],
-);
+)
 yard(
-  "Dew Point",
-  "Use the pond as a firing lane, not cover.",
+  'Dew Point',
+  'Use the pond as a firing lane, not cover.',
   [
     [1, 5],
     [1, 7],
@@ -472,10 +474,10 @@ yard(
     [1, 4, 18, 1],
   ],
   [[3, 20, 6]],
-);
+)
 yard(
-  "Gatekeepers",
-  "Flank a shield while it faces your partner.",
+  'Gatekeepers',
+  'Flank a shield while it faces your partner.',
   [
     [2, 2],
     [21, 10],
@@ -495,10 +497,10 @@ yard(
     [8, 8, 20, 2, 3],
     [2, 3, 10, 3, 13],
   ],
-);
+)
 yard(
-  "Dog Run",
-  "Plant mines at the exits of the tall grass.",
+  'Dog Run',
+  'Plant mines at the exits of the tall grass.',
   [
     [2, 4],
     [2, 8],
@@ -523,10 +525,10 @@ yard(
     [4, 5, 21, 1],
   ],
   [[9, 20, 6]],
-);
+)
 yard(
-  "Two Sheds",
-  "Take opposite paths through the paired doors.",
+  'Two Sheds',
+  'Take opposite paths through the paired doors.',
   [
     [1, 6],
     [22, 6],
@@ -550,10 +552,10 @@ yard(
     [3, 4, 20, 3, 3],
     [9, 9, 12, 4],
   ],
-);
+)
 yard(
-  "Waterworks",
-  "Thread the rotating jets and take out the sprinklers.",
+  'Waterworks',
+  'Thread the rotating jets and take out the sprinklers.',
   [
     [2, 2],
     [2, 10],
@@ -572,10 +574,10 @@ yard(
     [1, 3, 8, 1],
   ],
   [[9, 20, 6]],
-);
+)
 yard(
-  "Mower Tracks",
-  "Cover one another through three long cuts.",
+  'Mower Tracks',
+  'Cover one another through three long cuts.',
   [
     [1, 1],
     [2, 11],
@@ -599,10 +601,10 @@ yard(
     [7, 7, 12, 5],
     [16, 3, 19, 1],
   ],
-);
+)
 yard(
-  "Koi Patrol",
-  "Fight across the water to keep both banks clear.",
+  'Koi Patrol',
+  'Fight across the water to keep both banks clear.',
   [
     [2, 4],
     [21, 8],
@@ -621,10 +623,10 @@ yard(
     [9, 9, 9, 4, 14],
     [16, 2, 6, 4, 17],
   ],
-);
+)
 yard(
-  "Garden Party",
-  "Catch the rams as they round the flower beds.",
+  'Garden Party',
+  'Catch the rams as they round the flower beds.',
   [
     [2, 3],
     [2, 9],
@@ -647,10 +649,10 @@ yard(
     [6, 5, 18, 1],
   ],
   [[9, 21, 6]],
-);
+)
 yard(
-  "Latchkey",
-  "Breach the hedge to create a crossfire.",
+  'Latchkey',
+  'Breach the hedge to create a crossfire.',
   [
     [2, 2],
     [21, 10],
@@ -671,10 +673,10 @@ yard(
     [7, 7, 19, 4, 4],
   ],
   [[5, 16, 6]],
-);
+)
 yard(
-  "Fence Jump",
-  "Split the enemy line at the narrow ends of the pond.",
+  'Fence Jump',
+  'Split the enemy line at the narrow ends of the pond.',
   [
     [2, 5],
     [3, 7],
@@ -698,10 +700,10 @@ yard(
     [16, 16, 19, 1],
   ],
   [[3, 20, 6]],
-);
+)
 yard(
-  "The Orchard",
-  "Trade positions through the clearing at the center.",
+  'The Orchard',
+  'Trade positions through the clearing at the center.',
   [
     [1, 2],
     [22, 10],
@@ -722,10 +724,10 @@ yard(
     [5, 6, 11, 1, 12],
     [7, 7, 17, 5, 6],
   ],
-);
+)
 yard(
-  "Lawn Invasion",
-  "Hold the hedge gaps against the full garden patrol.",
+  'Lawn Invasion',
+  'Hold the hedge gaps against the full garden patrol.',
   [
     [2, 3],
     [2, 9],
@@ -760,10 +762,10 @@ yard(
     [9, 19, 6],
     [1, 22, 6],
   ],
-);
+)
 yard(
-  "Hammer and Anvil",
-  "Ironbark can only shield one side. Keep it turning.",
+  'Hammer and Anvil',
+  'Ironbark can only shield one side. Keep it turning.',
   [
     [2, 6],
     [21, 6],
@@ -781,4 +783,4 @@ yard(
   ],
   [],
   [[13, 12, 6]],
-);
+)

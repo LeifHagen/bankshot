@@ -12,9 +12,9 @@
     "dev": "npm run build && npm start",
     "test": "node tools/build.cjs --server-only && node --test tests/*.test.cjs",
     "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json && tsc -p tsconfig.server.json",
-    "lint": "eslint src tools tests server",
-    "format": "prettier --write src tools tests server/*.ts *.json *.mjs",
-    "check": "prettier --check src tools tests server/*.ts *.json *.mjs && npm run lint && npm run typecheck && npm test && npm run build",
+    "lint": "eslint src tools tests server eslint.config.mjs",
+    "format": "prettier --write src tools tests server/*.ts *.json *.mjs .prettierrc.json",
+    "check": "prettier --check src tools tests server/*.ts *.json *.mjs .prettierrc.json && npm run lint && npm run typecheck && npm test && npm run build",
     "export": "npm run build && node tools/export.cjs"
   },
   "dependencies": {
@@ -23,9 +23,11 @@
   "devDependencies": {
     "@types/node": "22.20.8",
     "@types/ws": "8.18.2",
+    "@typescript-eslint/eslint-plugin": "8.31.0",
     "@typescript-eslint/parser": "8.31.0",
     "esbuild": "0.28.2",
     "eslint": "9.24.0",
+    "eslint-plugin-simple-import-sort": "12.1.1",
     "prettier": "3.7.4",
     "typescript": "5.8.3",
     "zod": "4.1.12"

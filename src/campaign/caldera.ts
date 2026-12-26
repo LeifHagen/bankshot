@@ -1,7 +1,7 @@
-import { level } from "./campaign.js";
+import { level } from './campaign.ts'
 // The fourth rectangle list marks vents, which cycle independently of the lava rivers.
 level(
-  "First Sparks",
+  'First Sparks',
   [
     [6, 3, 2, 3],
     [6, 11, 2, 3],
@@ -23,9 +23,9 @@ level(
     [2, 28, 13],
     [4, 22, 2],
   ],
-);
+)
 level(
-  "Coal Run",
+  'Coal Run',
   [
     [6, 2, 1, 8],
     [6, 10, -1, 2],
@@ -50,9 +50,9 @@ level(
     [18, 28, 9],
     [2, 28, 2],
   ],
-);
+)
 level(
-  "Blacksmith",
+  'Blacksmith',
   [
     [6, 5, 3, 1],
     [6, 11, 3, 1],
@@ -78,9 +78,9 @@ level(
     [2, 16, 2],
     [2, 16, 14],
   ],
-);
+)
 level(
-  "Split Seam",
+  'Split Seam',
   [
     [5, 3, 3, 1],
     [5, 13, 3, 1],
@@ -105,9 +105,9 @@ level(
     [5, 18, 2],
     [6, 28, 13],
   ],
-);
+)
 level(
-  "Fire Rain",
+  'Fire Rain',
   [
     [6, 5, 1, 7],
     [11, 3, 3, 1],
@@ -131,9 +131,9 @@ level(
     [19, 27, 4],
     [4, 27, 12],
   ],
-);
+)
 level(
-  "Hot Foot",
+  'Hot Foot',
   [
     [4, 5, 5, 1],
     [4, 11, 5, 1],
@@ -160,9 +160,9 @@ level(
     [20, 28, 2],
     [1, 28, 14],
   ],
-);
+)
 level(
-  "Furnace Doors",
+  'Furnace Doors',
   [
     [7, 0, 1, 4],
     [7, 4, -1, 2],
@@ -193,9 +193,9 @@ level(
     [4, 25, 3],
     [6, 30, 10],
   ],
-);
+)
 level(
-  "Obsidian Lake",
+  'Obsidian Lake',
   [
     [5, 3, 4, 1],
     [5, 13, 4, 1],
@@ -217,9 +217,9 @@ level(
     [19, 15, 12],
     [7, 9, 1],
   ],
-);
+)
 level(
-  "Magma Steps",
+  'Magma Steps',
   [
     [5, 3, 4, 1],
     [8, 6, 4, 1],
@@ -248,9 +248,9 @@ level(
     [19, 27, 13],
     [7, 28, 3],
   ],
-);
+)
 level(
-  "Red Crossing",
+  'Red Crossing',
   [
     [6, 4, 2, 2],
     [6, 11, 2, 2],
@@ -278,9 +278,9 @@ level(
     [3, 27, 2],
     [3, 27, 14],
   ],
-);
+)
 level(
-  "The Bellows",
+  'The Bellows',
   [
     [5, 4, 5, 1],
     [5, 12, 5, 1],
@@ -308,9 +308,9 @@ level(
     [19, 28, 5],
     [20, 28, 11],
   ],
-);
+)
 level(
-  "Ash Spiral",
+  'Ash Spiral',
   [
     [5, 2, 12, 1],
     [5, 3, 1, 10],
@@ -339,9 +339,9 @@ level(
     [6, 28, 13],
     [3, 28, 4],
   ],
-);
+)
 level(
-  "Heart of Fire",
+  'Heart of Fire',
   [
     [5, 4, 2, 2],
     [5, 11, 2, 2],
@@ -371,9 +371,9 @@ level(
     [7, 8, 14],
     [4, 23, 14],
   ],
-);
+)
 level(
-  "Meltdown",
+  'Meltdown',
   [
     [5, 5, 1, 7],
     [9, 3, 4, 1],
@@ -417,9 +417,9 @@ level(
     [18, 30, 1],
     [20, 30, 15],
   ],
-);
+)
 level(
-  "Crown of Ash",
+  'Crown of Ash',
   [
     [6, 4, 3, 1],
     [6, 12, 3, 1],
@@ -440,4 +440,4 @@ level(
     [23, 7, 4, 3],
   ],
   [[21, 27, 8]],
-);
+)

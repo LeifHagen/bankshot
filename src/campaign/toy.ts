@@ -1,10 +1,10 @@
-import type { Tile, Level } from "./types.js";
+import type { Level, Tile } from './types.ts'
 
 // Wall rectangles use 50px tiles. A negative width marks a mine-breakable crate.
 
 export const maps: Level[] = [
   [
-    "First Bounce",
+    'First Bounce',
     [
       [5, 2, 1, 3],
       [5, 7, 3, 1],
@@ -18,7 +18,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Slipstream",
+    'Slipstream',
     [
       [4, 3, 3, 1],
       [4, 7, 3, 1],
@@ -32,7 +32,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "On Your Tail",
+    'On Your Tail',
     [
       [5, 2, 1, 5],
       [10, 4, 1, 5],
@@ -44,7 +44,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "The Switchback",
+    'The Switchback',
     [
       [4, 0, 1, 3],
       [4, 3, -1, 2],
@@ -61,7 +61,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Mirror Hall",
+    'Mirror Hall',
     [
       [4, 1, 1, 2],
       [4, 7, 1, 2],
@@ -75,7 +75,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Crossfire",
+    'Crossfire',
     [
       [5, 4, 2, 3],
       [9, 2, 2, 1],
@@ -90,7 +90,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Double Tap",
+    'Double Tap',
     [
       [3, 2, 5, 1],
       [3, 8, 5, 1],
@@ -105,7 +105,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Pinwheel",
+    'Pinwheel',
     [
       [5, 2, 6, 1],
       [14, 2, 1, 4],
@@ -120,7 +120,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Thin Ice",
+    'Thin Ice',
     [
       [4, 1, 1, 3],
       [4, 7, 1, 3],
@@ -135,7 +135,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Chain Reaction",
+    'Chain Reaction',
     [
       [4, 3, -3, 1],
       [4, 7, -3, 1],
@@ -152,7 +152,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Flash Point",
+    'Flash Point',
     [
       [4, 3, 2, 1],
       [4, 7, 2, 1],
@@ -167,7 +167,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Hot Rails",
+    'Hot Rails',
     [
       [3, 2, 1, 5],
       [7, 4, 1, 5],
@@ -184,7 +184,7 @@ export const maps: Level[] = [
     ],
   ],
   [
-    "Full Spectrum",
+    'Full Spectrum',
     [
       [4, 2, 3, 1],
       [4, 8, 3, 1],
@@ -205,45 +205,45 @@ export const maps: Level[] = [
       [7, 8, 9],
     ],
   ],
-];
+]
 export const trenches = new Map<string, Tile[]>([
   [
-    "First Bounce",
+    'First Bounce',
     [
       [10, 1, 1, 3],
       [9, 7, 1, 3],
     ],
   ],
-  ["Slipstream", [[7, 5, 4, 1]]],
+  ['Slipstream', [[7, 5, 4, 1]]],
   [
-    "On Your Tail",
+    'On Your Tail',
     [
       [7, 7, 2, 2],
       [12, 2, 2, 2],
     ],
   ],
   [
-    "Mirror Hall",
+    'Mirror Hall',
     [
       [6, 2, 1, 7],
       [13, 2, 1, 7],
     ],
   ],
   [
-    "Crossfire",
+    'Crossfire',
     [
       [7, 5, 2, 1],
       [11, 5, 2, 1],
     ],
   ],
-  ["Double Tap", [[14, 2, 1, 4]]],
-  ["Thin Ice", [[10, 4, 2, 3]]],
+  ['Double Tap', [[14, 2, 1, 4]]],
+  ['Thin Ice', [[10, 4, 2, 3]]],
   [
-    "Flash Point",
+    'Flash Point',
     [
       [6, 5, 3, 1],
       [11, 5, 3, 1],
     ],
   ],
-  ["Full Spectrum", [[11, 3, 1, 5]]],
-]);
+  ['Full Spectrum', [[11, 3, 1, 5]]],
+])

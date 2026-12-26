@@ -1,244 +1,277 @@
-import type { Arena, Point, Tank, Emit } from "./model.js";
-import { distance, clearPath, touches, clamp } from "./geometry.js";
-import { damage, shoot } from "./combat.js";
-import { move } from "./arena.js";
-import { types } from "./units.js";
-import { sprinkler, specialTurn } from "./specials.js";
-export function geckoHidden(g: Pick<Arena, "players">, t: Tank) {
+import { Unit } from '../campaign/unit-id.ts'
+import { cardinalSteps, snapToTile } from '../simulation/rules.ts'
+import { move } from './arena.ts'
+import { damage, shoot } from './combat.ts'
+import { clamp, clearPath, distance, touches } from './geometry.ts'
+import type { Arena, Emit, Point, Tank } from './model.ts'
+import { specialTurn, sprinkler } from './specials.ts'
+import { units } from './units.ts'
+export function geckoHidden(world: Pick<Arena, 'players'>, tank: Tank) {
   return (
-    t.id === 10 &&
-    !t.locked &&
-    !t.recoil &&
-    !g.players.some((p) => p.alive && distance(t, p) <= 85)
-  );
-}
-export function chooseTarget(g: Arena, t: Tank) {
-  if (
-    t.focus?.alive &&
-    (t.locked || t.charging || (t.reevaluate ?? 0) > g.time)
+    tank.id === Unit.Gecko &&
+    !tank.locked &&
+    !tank.recoil &&
+    !world.players.some(
+      (player) => player.alive && distance(tank, player) <= 85,
+    )
   )
-    return;
-  let best = Infinity;
-  for (const p of g.players) {
-    if (!p.alive) continue;
+}
+export function chooseTarget(world: Arena, tank: Tank) {
+  if (
+    tank.focus?.alive &&
+    (tank.locked || tank.charging || (tank.reevaluate ?? 0) > world.time)
+  )
+    return
+  let best = Infinity
+  for (const player of world.players) {
+    if (!player.alive) continue
     const cost =
-      distance(t, p) +
-      (clearPath(t, p, g.walls, 5) ? 0 : 300) -
-      (t.focus === p ? 80 : 0);
+      distance(tank, player) +
+      (clearPath(tank, player, world.walls, 5) ? 0 : 300) -
+      (tank.focus === player ? 80 : 0)
     if (cost < best) {
-      best = cost;
-      t.focus = p;
+      best = cost
+      tank.focus = player
     }
   }
-  t.reevaluate = g.time + 0.22;
+  tank.reevaluate = world.time + 0.22
 }
-export function ramContact(g: Arena, t: Tank, reach: number, emit: Emit) {
-  for (const p of g.players)
-    if (p.alive && distance(p, t) < reach) damage(p, 1, emit);
+export function ramContact(
+  world: Arena,
+  tank: Tank,
+  reach: number,
+  emit: Emit,
+) {
+  for (const player of world.players)
+    if (player.alive && distance(player, tank) < reach) damage(player, 1, emit)
 }
 // Search from the target so the first visible tile gives the pursuer a shortcut.
-function waypoint(g: Arena, t: Tank, p = t.focus ?? g.player) {
+function waypoint(
+  world: Arena,
+  tank: Tank,
+  player = tank.focus ?? world.player,
+) {
   const blocks = [
-    ...g.walls,
-    ...g.pits,
-    ...g.tanks
-      .filter((o) => o.id && o !== t && o !== p && o.alive)
+    ...world.walls,
+    ...world.pits,
+    ...world.tanks
+      .filter((o) => o.id && o !== tank && o !== player && o.alive)
       .map((o) => ({ x: o.x - 22, y: o.y - 22, width: 44, height: 44 })),
-  ];
-  const clearance = t.radius - 0.01;
-  if (clearPath(t, p, blocks, clearance)) return p;
-  const queue = [
-    { x: Math.floor(p.x / 50) * 50 + 25, y: Math.floor(p.y / 50) * 50 + 25 },
-  ];
-  const seen = new Set();
+  ]
+  const clearance = tank.radius - 0.01
+  if (clearPath(tank, player, blocks, clearance)) return player
+  const queue = [{ x: snapToTile(player.x), y: snapToTile(player.y) }]
+  const seen = new Set()
   for (const point of queue) {
-    if (clearPath(t, point, blocks, clearance)) return point;
-    for (const [dx, dy] of [
-      [50, 0],
-      [-50, 0],
-      [0, 50],
-      [0, -50],
-    ]) {
+    if (clearPath(tank, point, blocks, clearance)) return point
+    for (const [dx, dy] of cardinalSteps) {
       const x = point.x + dx,
         y = point.y + dy,
-        key = y * g.width + x;
-      if (x < 0 || x > g.width || y < 0 || y > g.height || seen.has(key))
-        continue;
-      seen.add(key);
-      if (!blocks.some((w) => touches(x, y, clearance, w)))
-        queue.push({ x, y });
+        key = y * world.width + x
+      if (
+        x < 0 ||
+        x > world.width ||
+        y < 0 ||
+        y > world.height ||
+        seen.has(key)
+      )
+        continue
+      seen.add(key)
+      if (!blocks.some((w) => touches(x, y, clearance, w))) queue.push({ x, y })
     }
   }
-  return p;
+  return player
 }
-export function bankAngle(g: Arena, t: Tank) {
-  const p = t.focus ?? g.player;
+export function bankAngle(world: Arena, tank: Tank) {
+  const player = tank.focus ?? world.player
   // Reflect the target across each rail and check both legs of the shot.
 
   const rails: [keyof Point, number][] = [
-    ["y", 5],
-    ["y", g.height - 5],
-    ["x", 5],
-    ["x", g.width - 5],
-  ];
+    ['y', 5],
+    ['y', world.height - 5],
+    ['x', 5],
+    ['x', world.width - 5],
+  ]
   for (const [axis, edge] of rails) {
-    const mirror = { x: p.x, y: p.y };
-    mirror[axis] = 2 * edge - p[axis];
-    const k = (edge - t[axis]) / (mirror[axis] - t[axis]);
+    const mirror = { x: player.x, y: player.y }
+    mirror[axis] = 2 * edge - player[axis]
+    const k = (edge - tank[axis]) / (mirror[axis] - tank[axis])
     const rail = {
-      x: t.x + k * (mirror.x - t.x),
-      y: t.y + k * (mirror.y - t.y),
-    };
-    if (clearPath(t, rail, g.walls, 6) && clearPath(rail, p, g.walls, 6))
-      return Math.atan2(rail.y - t.y, rail.x - t.x);
+      x: tank.x + k * (mirror.x - tank.x),
+      y: tank.y + k * (mirror.y - tank.y),
+    }
+    if (
+      clearPath(tank, rail, world.walls, 6) &&
+      clearPath(rail, player, world.walls, 6)
+    )
+      return Math.atan2(rail.y - tank.y, rail.x - tank.x)
   }
+  return undefined
 }
-function dodge(g: Arena, t: Tank, dt: number) {
-  t.dodge -= dt;
-  if (t.dodge <= 0) {
-    for (const s of g.shots) {
-      if (s.owner.id) continue;
-      const x = t.x - s.x,
-        y = t.y - s.y,
-        speed = Math.hypot(s.dx, s.dy);
-      const along = (x * s.dx + y * s.dy) / speed,
-        offset = (y * s.dx - x * s.dy) / speed;
-      if (along < 0 || along > 190 || Math.abs(offset) > 34) continue;
-      const side = offset >= 0 ? 1 : -1;
-      t.dx = (-side * s.dy) / speed;
-      t.dy = (side * s.dx) / speed;
-      const dest = { x: t.x + t.dx * 75, y: t.y + t.dy * 75 };
+function dodge(world: Arena, tank: Tank, dt: number) {
+  tank.dodge -= dt
+  if (tank.dodge <= 0) {
+    for (const shell of world.shots) {
+      if (shell.owner.id) continue
+      const x = tank.x - shell.x,
+        y = tank.y - shell.y,
+        speed = Math.hypot(shell.dx, shell.dy)
+      const along = (x * shell.dx + y * shell.dy) / speed,
+        offset = (y * shell.dx - x * shell.dy) / speed
+      if (along < 0 || along > 190 || Math.abs(offset) > 34) continue
+      const side = offset >= 0 ? 1 : -1
+      tank.dx = (-side * shell.dy) / speed
+      tank.dy = (side * shell.dx) / speed
+      const dest = { x: tank.x + tank.dx * 75, y: tank.y + tank.dy * 75 }
       if (
         dest.x < 21 ||
-        dest.x > g.width - 21 ||
+        dest.x > world.width - 21 ||
         dest.y < 21 ||
-        dest.y > g.height - 21 ||
-        !clearPath(t, dest, [...g.pits, ...g.walls], 21)
+        dest.y > world.height - 21 ||
+        !clearPath(tank, dest, [...world.pits, ...world.walls], 21)
       ) {
-        t.dx *= -1;
-        t.dy *= -1;
+        tank.dx *= -1
+        tank.dy *= -1
       }
-      t.dash = 0.26;
-      t.dodge = 1.65;
-      break;
+      tank.dash = 0.26
+      tank.dodge = 1.65
+      break
     }
   }
-  if (t.dash > 0) {
-    move(g, t, t.dx, t.dy, dt);
-    t.dash -= dt;
+  if (tank.dash > 0) {
+    move(world, tank, tank.dx, tank.dy, dt)
+    tank.dash -= dt
   }
 }
-export const flightTime = 1.05;
-export function lob(g: Arena, t: Tank, emit: Emit) {
-  const p = t.focus ?? g.player;
-  const blocks = [...g.walls, ...g.pits];
+export const flightTime = 1.05
+export function lob(world: Arena, tank: Tank, emit: Emit) {
+  const player = tank.focus ?? world.player
+  const blocks = [...world.walls, ...world.pits]
   for (const lead of [0.7, 0.45, 0.2, 0]) {
-    const x = clamp(p.x + p.vx * lead, 16, g.width - 16),
-      y = clamp(p.y + p.vy * lead, 16, g.height - 16);
-    if (blocks.some((w) => touches(x, y, 15, w))) continue;
-    g.mines.push({
+    const x = clamp(player.x + player.vx * lead, 16, world.width - 16),
+      y = clamp(player.y + player.vy * lead, 16, world.height - 16)
+    if (blocks.some((w) => touches(x, y, 15, w))) continue
+    world.mines.push({
       x,
       y,
-      fromX: t.x,
-      fromY: t.y,
+      fromX: tank.x,
+      fromY: tank.y,
       flight: flightTime,
-      owner: t,
+      owner: tank,
       life: 5,
       arm: 0.18,
-    });
-    emit("lob", t.x, t.y, types[5][1]);
-    break;
+    })
+    emit('lob', tank.x, tank.y, units[Unit.Mortar].color)
+    break
   }
 }
-export function pursue(g: Arena, t: Tank, dt: number) {
-  if (!t.target || g.time >= (t.repath ?? 0) || distance(t, t.target) < 3) {
-    t.target = waypoint(g, t);
-    t.repath = g.time + 0.12;
+export function pursue(world: Arena, tank: Tank, dt: number) {
+  if (
+    !tank.target ||
+    world.time >= (tank.repath ?? 0) ||
+    distance(tank, tank.target) < 3
+  ) {
+    tank.target = waypoint(world, tank)
+    tank.repath = world.time + 0.12
   }
-  const heading = Math.atan2(t.target.y - t.y, t.target.x - t.x);
-  if (t.id !== 14) t.aim = heading;
-  move(g, t, Math.cos(heading), Math.sin(heading), dt);
+  const heading = Math.atan2(tank.target.y - tank.y, tank.target.x - tank.x)
+  if (tank.id !== Unit.VanishingSun) tank.aim = heading
+  move(world, tank, Math.cos(heading), Math.sin(heading), dt)
 }
-export function enemyTurn(g: Arena, t: Tank, dt: number, emit: Emit) {
-  const p = t.focus ?? g.player,
-    phase = g.time + t.phase;
-  if (t.id === 8) {
-    if (t.charging) {
-      const before = { x: t.x, y: t.y };
-      move(g, t, Math.cos(t.aim), Math.sin(t.aim), dt);
-      ramContact(g, t, 49, emit);
-      if (t.cool <= 0 || distance(t, before) < 0.5) {
-        t.charging = false;
-        t.cool = 1.35;
-        emit("ping", t.x, t.y, types[8][1]);
+export function enemyTurn(world: Arena, tank: Tank, dt: number, emit: Emit) {
+  const player = tank.focus ?? world.player,
+    phase = world.time + tank.phase
+  if (tank.id === Unit.Ram) {
+    if (tank.charging) {
+      const before = { x: tank.x, y: tank.y }
+      move(world, tank, Math.cos(tank.aim), Math.sin(tank.aim), dt)
+      ramContact(world, tank, 49, emit)
+      if (tank.cool <= 0 || distance(tank, before) < 0.5) {
+        tank.charging = false
+        tank.cool = 1.35
+        emit('ping', tank.x, tank.y, units[Unit.Ram].color)
       }
-      return;
+      return
     }
-    if (t.locked) {
-      if (t.cool <= 0) {
-        t.locked = false;
-        t.charging = true;
-        t.cool = 0.85;
+    if (tank.locked) {
+      if (tank.cool <= 0) {
+        tank.locked = false
+        tank.charging = true
+        tank.cool = 0.85
       }
-      return;
+      return
     }
-    if (t.cool <= 0 && clearPath(t, p, [...g.walls, ...g.pits], 21)) {
-      t.aim = Math.atan2(p.y - t.y, p.x - t.x);
-      t.locked = true;
-      t.cool = 0.55;
-      return;
+    if (
+      tank.cool <= 0 &&
+      clearPath(tank, player, [...world.walls, ...world.pits], 21)
+    ) {
+      tank.aim = Math.atan2(player.y - tank.y, player.x - tank.x)
+      tank.locked = true
+      tank.cool = 0.55
+      return
     }
   }
   if (
-    t.id === 7 ||
-    t.id === 8 ||
-    (t.id === 10 && !t.locked && distance(p, t) > 260)
+    tank.id === Unit.Hound ||
+    tank.id === Unit.Ram ||
+    (tank.id === Unit.Gecko && !tank.locked && distance(player, tank) > 260)
   ) {
-    pursue(g, t, dt);
-    if (t.id !== 10) ramContact(g, t, 47, emit);
-    if (t.id !== 10) return;
+    pursue(world, tank, dt)
+    if (tank.id !== Unit.Gecko) ramContact(world, tank, 47, emit)
+    if (tank.id !== Unit.Gecko) return
   }
-  if (t.id === 16) return sprinkler(g, t, dt, emit);
-  if (t.id >= 15) specialTurn(g, t, dt, emit);
-  if (t.id === 2) dodge(g, t, dt);
-  if (t.id === 5 && (t.mine -= dt) <= 0) {
-    lob(g, t, emit);
-    t.mine = 2.85;
+  if (tank.id === Unit.Sprinkler) return sprinkler(world, tank, dt, emit)
+  if (tank.id >= Unit.Jack) specialTurn(world, tank, dt, emit)
+  if (tank.id === Unit.Skipper) dodge(world, tank, dt)
+  if (tank.id === Unit.Mortar && (tank.mine -= dt) <= 0) {
+    lob(world, tank, emit)
+    tank.mine = 2.85
   }
-  if (!t.locked) {
-    if (t.id === 5)
-      move(g, t, Math.cos(phase * 0.97), Math.sin(phase * 1.68), dt);
+  if (!tank.locked) {
+    if (tank.id === Unit.Mortar)
+      move(world, tank, Math.cos(phase * 0.97), Math.sin(phase * 1.68), dt)
     if (
-      t.id === 3 ||
-      t.id === 4 ||
-      t.id === 11 ||
-      (t.id >= 15 && t.id !== 17) ||
-      (t.id === 10 && distance(p, t) <= 260)
+      tank.id === Unit.Prism ||
+      tank.id === Unit.Hornet ||
+      tank.id === Unit.Tempest ||
+      (tank.id >= Unit.Jack && tank.id !== Unit.Mirage) ||
+      (tank.id === Unit.Gecko && distance(player, tank) <= 260)
     ) {
-      const angle = Math.atan2(p.y - t.y, p.x - t.x),
-        side = Math.sin(phase) > 0 ? 1 : -1;
-      move(g, t, -side * Math.sin(angle), side * Math.cos(angle), dt);
+      const angle = Math.atan2(player.y - tank.y, player.x - tank.x),
+        side = Math.sin(phase) > 0 ? 1 : -1
+      move(world, tank, -side * Math.sin(angle), side * Math.cos(angle), dt)
     }
     const lead =
-      t.id === 1 ? Math.min(0.86, distance(t, p) / types[1][3] + 0.2) : 0;
+      tank.id === Unit.Sentry
+        ? Math.min(
+            0.86,
+            distance(tank, player) / units[Unit.Sentry].shellSpeed + 0.2,
+          )
+        : 0
     const target = {
-      x: clamp(p.x + p.vx * lead, 21, g.width - 21),
-      y: clamp(p.y + p.vy * lead, 21, g.height - 21),
-    };
+      x: clamp(player.x + player.vx * lead, 21, world.width - 21),
+      y: clamp(player.y + player.vy * lead, 21, world.height - 21),
+    }
     const charge =
-      t.id === 6 ? 0.72 : t.id === 9 ? 0.95 : t.id >= 10 ? 0.53 : 0.24;
+      tank.id === Unit.Flare
+        ? 0.72
+        : tank.id === Unit.Bastion
+          ? 0.95
+          : tank.id >= Unit.Gecko
+            ? 0.53
+            : 0.24
     const bank =
-      (t.id === 3 || t.id === 15) && t.cool <= charge
-        ? bankAngle(g, t)
-        : undefined;
-    t.aim = bank ?? Math.atan2(target.y - t.y, target.x - t.x);
+      (tank.id === Unit.Prism || tank.id === Unit.Jack) && tank.cool <= charge
+        ? bankAngle(world, tank)
+        : undefined
+    tank.aim = bank ?? Math.atan2(target.y - tank.y, target.x - tank.x)
     if (
-      t.cool <= charge &&
-      (bank !== undefined || clearPath(t, target, g.walls, 5))
+      tank.cool <= charge &&
+      (bank !== undefined || clearPath(tank, target, world.walls, 5))
     ) {
-      t.cool = charge;
-      t.locked = true;
+      tank.cool = charge
+      tank.locked = true
     }
   }
-  if (t.locked && t.cool <= 0) shoot(g, t, emit);
+  if (tank.locked && tank.cool <= 0) shoot(world, tank, emit)
 }

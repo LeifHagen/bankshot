@@ -1,0 +1,12 @@
+export const protocolVersion = 1
+export const roomPath = `/rooms/v${protocolVersion}`
+export const channelName = `bankshot-v${protocolVersion}`
+export const snapshotInterval = 1 / 30
+export const predictionLimitMs = 160
+export const probeIntervalMs = 500
+export const probeTimeoutMs = 2500
+export const partnerTimeoutMs = 1500
+export const maxDirectBytes = 60000
+export const maxBufferedBytes = 192 * 1024
+export const playingSendIntervalMs = 30
+export const idleSendIntervalMs = 150
