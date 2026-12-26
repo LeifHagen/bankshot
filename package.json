@@ -26,8 +26,8 @@
     "@typescript-eslint/eslint-plugin": "8.77.0",
     "@typescript-eslint/parser": "8.77.0",
     "esbuild": "0.28.2",
-    "eslint": "9.24.0",
-    "eslint-plugin-simple-import-sort": "12.1.1",
+    "eslint": "10.17.0",
+    "eslint-plugin-simple-import-sort": "14.0.0",
     "prettier": "3.10.3",
     "typescript": "5.8.3",
     "zod": "4.6.7"
