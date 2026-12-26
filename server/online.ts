@@ -1,11 +1,22 @@
-const { createServer } = require("node:http");
-const { randomInt } = require("node:crypto");
-const { gzipSync } = require("node:zlib");
-const { WebSocketServer } = require("ws");
+import { join } from "node:path";
+import { readFileSync } from "node:fs";
+interface Room {
+  host: WebSocket;
+  guest?: WebSocket | null;
+  created: number;
+}
+import { createServer } from "node:http";
+import { randomInt } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { WebSocketServer, type WebSocket } from "ws";
 
-function createOnlineServer(html) {
-  const rooms = new Map(),
-    attempts = new Map();
+import { loadAssets, serveAsset } from "./assets.js";
+export function createOnlineServer(
+  html: string,
+  assets: ReturnType<typeof loadAssets> = new Map(),
+) {
+  const rooms = new Map<string, Room>(),
+    attempts = new Map<string, number>();
   const body = gzipSync(
     html.replace(
       "<title>",
@@ -14,8 +25,11 @@ function createOnlineServer(html) {
   );
   const server = createServer((req, res) => {
     if (req.url === "/health") return res.writeHead(200).end("OK");
-    if (req.url !== "/" || !["GET", "HEAD"].includes(req.method))
+    if (!req.url || (req.method !== "GET" && req.method !== "HEAD"))
       return res.writeHead(404).end();
+    const asset = assets.get(req.url);
+    if (asset) return serveAsset(req, res, asset);
+    if (req.url !== "/") return res.writeHead(404).end();
     res.writeHead(200, {
       "Content-Type": "text/html; charset=utf-8",
       "Content-Encoding": "gzip",
@@ -40,7 +54,7 @@ function createOnlineServer(html) {
     ).join("");
   }
   server.on("upgrade", (req, socket, head) => {
-    const ip = req.socket.remoteAddress;
+    const ip = req.socket.remoteAddress ?? "";
     const origin = req.headers.origin;
     if (
       req.url !== "/rooms/v1" ||
@@ -59,7 +73,8 @@ function createOnlineServer(html) {
       ws.on("close", () => clearTimeout(timeout));
       ws.once("message", (data, binary) => {
         clearTimeout(timeout);
-        if (binary || data.length > 6) return ws.close(4001);
+        if (!Buffer.isBuffer(data) || binary || data.length > 6)
+          return ws.close(4001);
         const request = data.toString(),
           host = request === "new";
         let code = request;
@@ -95,6 +110,7 @@ function createOnlineServer(html) {
             since = Date.now();
             messages = bytes = 0;
           }
+          if (!Buffer.isBuffer(data)) return ws.close(4004);
           bytes += data.length;
           if (
             binary ||
@@ -104,13 +120,14 @@ function createOnlineServer(html) {
             return ws.close(4004);
           const peer = host ? room.guest : room.host;
           if (!peer || peer.readyState !== 1) return;
-          let msg;
+          let msg: unknown;
           try {
             msg = JSON.parse(data.toString());
           } catch {
             return;
           }
-          if (msg?.type === "signal") {
+          if (!msg || typeof msg !== "object" || !("type" in msg)) return;
+          if (msg.type === "signal") {
             if (data.length > 32768) return;
           } else if (
             msg?.type !== (host ? "frame" : "input") ||
@@ -123,17 +140,18 @@ function createOnlineServer(html) {
       });
     });
   });
+  const waiting = new WeakSet<WebSocket>();
   const timer = setInterval(() => {
     attempts.clear();
     for (const room of rooms.values())
       if (Date.now() - room.created > 6 * 3600000) room.host.close(4001);
     for (const ws of sockets.clients) {
-      if (ws.waiting) {
+      if (waiting.has(ws)) {
         ws.terminate();
         continue;
       }
-      ws.waiting = true;
-      ws.once("pong", () => (ws.waiting = false));
+      waiting.add(ws);
+      ws.once("pong", () => waiting.delete(ws));
       ws.ping();
     }
   }, 20000);
@@ -141,17 +159,18 @@ function createOnlineServer(html) {
   server.on("close", () => clearInterval(timer));
   return server;
 }
-module.exports = { createOnlineServer };
+
 if (require.main === module) {
-  const file = require("node:path").join(__dirname, "Bankshot-Campaign.html");
-  const fs = require("node:fs");
-  const html = fs.existsSync(file)
-    ? fs.readFileSync(file, "utf8")
-    : require("../export.cjs").html;
-  const server = createOnlineServer(html);
+  const dir = join(__dirname, "../site");
+  const html = readFileSync(join(dir, "index.html"), "utf8");
+  const server = createOnlineServer(html, loadAssets(dir));
   server.listen(
     Number(process.env.PORT || 8787),
     process.env.HOST || "127.0.0.1",
-    () => console.log(`Bankshot listening on ${server.address().port}`),
+    () => {
+      const address = server.address();
+      if (address && typeof address !== "string")
+        console.log(`Bankshot listening on ${address.port}`);
+    },
   );
 }

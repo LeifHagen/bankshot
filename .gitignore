@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.devenv/
+.direnv/
+.devenv.flake.nix
+result
+*.tsbuildinfo
+.DS_Store

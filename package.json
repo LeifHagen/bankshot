@@ -1,8 +1,33 @@
 {
-  "name": "bankshot-lan",
+  "name": "bankshot",
   "private": true,
   "version": "1.0.0",
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "build": "node tools/build.cjs",
+    "bench:network": "node tools/bench-network.cjs",
+    "start": "node dist/server/online.cjs",
+    "dev": "npm run build && npm start",
+    "test": "node tools/build.cjs --server-only && node --test tests/*.test.cjs",
+    "typecheck": "tsc -p tsconfig.core.json && tsc -p tsconfig.json && tsc -p tsconfig.server.json",
+    "lint": "eslint src tools tests server",
+    "format": "prettier --write src tools tests server/*.ts *.json *.mjs",
+    "check": "prettier --check src tools tests server/*.ts *.json *.mjs && npm run lint && npm run typecheck && npm test && npm run build",
+    "export": "npm run build && node tools/export.cjs"
+  },
   "dependencies": {
     "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/ws": "8.18.2",
+    "@typescript-eslint/parser": "8.31.0",
+    "esbuild": "0.28.2",
+    "eslint": "9.24.0",
+    "prettier": "3.7.4",
+    "typescript": "5.8.3",
+    "zod": "4.1.12"
   }
 }

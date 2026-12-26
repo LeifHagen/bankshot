@@ -2,6 +2,6 @@ Bankshot online — one-time service setup
 
 Deploy this folder as a single Docker web service with HTTPS and WebSocket upgrades. Preserve the original Host and Origin headers. Use the platform's PORT or 8787, health check /health and a WebSocket timeout above 60 seconds. Do not scale to multiple replicas: rooms live in one process and end on restart, when the host leaves, or after six hours. No database or API keys are needed.
 
-For a local check without Docker, run npm ci --ignore-scripts then node online.cjs. Open http://127.0.0.1:8787/ in two browsers. Only the deployed HTTPS address works across networks.
+For a local check without Docker, use Node 22.14+ and run npm ci --ignore-scripts then npm run dev. Open http://127.0.0.1:8787/ in two browsers. Only the deployed HTTPS address works across networks.
 
 Players: open the site, select 2P Co-op, then Host Game or Join Game. Send your friend the six-character code or the link. Anyone who knows the code can take the empty seat. Use trusted partners only. WebRTC can reveal your network address to the other player. When direct connections fail, the service relays gameplay over WebSockets. Monitor bandwidth and configure spending limits before sharing publicly. Progress is saved per browser and site, separate from local HTML saves.
